@@ -3324,16 +3324,23 @@ Specifications of new type-specific parameters need to define the associated CL 
             </tr>
             <tr><td colspan="4">LTPCL Variants</td></tr>
             <tr>
-              <td>3,252,253</td>
+              <td>3,7,8,252,253</td>
               <td>-1</td>
               <td>Engine ID</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>3,252,253</td>
+              <td>3,7,8,252,253</td>
               <td>-2</td>
               <td>Extension Support</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
+            </tr>
+            <tr><td colspan="4">BTPU Variants</td></tr>
+            <tr>
+              <td>4</td>
+              <td>-1</td>
+              <td>Hint Support</td>
+              <td><xref target="sec-msg-cl-type-btpuoe"/> of [This specification]</td>
             </tr>
           </tbody>
         </table>
