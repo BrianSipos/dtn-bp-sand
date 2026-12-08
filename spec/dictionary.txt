@@ -7,6 +7,7 @@ acknowledgements
 Adaptors
 addr
 ADU
+AE
 anycast
 AOS
 APL
@@ -107,6 +108,7 @@ LLC
 lt
 LTP
 LTPCL
+MACsec
 MAPID
 MAPIDs
 middlebox
