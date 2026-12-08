@@ -16,6 +16,7 @@ Babun
 BCB
 BCP
 BER
+BIBE
 bool
 BPA
 BPbis
@@ -107,6 +108,7 @@ lt
 LTP
 LTPCL
 MAPID
+MAPIDs
 middlebox
 middleboxes
 misconfigured
@@ -198,6 +200,7 @@ USLP
 UTF
 VC
 VCID
+VCIDs
 VLAN
 wireshark
 Wireshark
