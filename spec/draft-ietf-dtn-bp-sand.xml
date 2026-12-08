@@ -1943,48 +1943,6 @@ $$cl-tcpclv4-grp //= (
 tcpcl-ext-type = 0 .. 0xFFFF
 ]]></sourcecode>
           </figure>
-          <t>
-The full set of parameters which apply to this CL type are summarized in <xref target="tab-msg-cl-type-tcpclv4-params"/>.
-          </t>
-          <table align="center" anchor="tab-msg-cl-type-tcpclv4-params">
-            <name>Parameters applicable to TCPCLv4</name>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Key</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>IP Bind List</td>
-                <td>3</td>
-              </tr>
-              <tr>
-                <td>Bind Port Number</td>
-                <td>4</td>
-              </tr>
-              <tr>
-                <td>Transport Security Required</td>
-                <td>5</td>
-              </tr>
-              <tr>
-                <td>Roles</td>
-                <td>6</td>
-              </tr>
-              <tr>
-                <td>Message Type Support</td>
-                <td>-1</td>
-              </tr>
-              <tr>
-                <td>Session Extension Type Support</td>
-                <td>-2</td>
-              </tr>
-              <tr>
-                <td>Transfer Extension Type Support</td>
-                <td>-3</td>
-              </tr>
-            </tbody>
-          </table>
         </section>
         <section anchor="sec-msg-cl-type-udpclv2">
           <name>UDPCLv2</name>
