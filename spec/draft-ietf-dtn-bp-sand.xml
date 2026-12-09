@@ -3951,6 +3951,27 @@ This is depicted in <xref target="fig-ex-multitech-bptopo"/> for the BP topology
 This scenario of a router reaching different neighbors through different protocol stacks, with BP being the consistent layer throughout, is typical of architectural discussion in the CCSDS.
         </t>
       </section>
+      <section anchor="sec-ex-tunnel">
+        <name>Tunneled Link</name>
+        <t>
+This example tunneled scenario, depicted in <xref target="fig-ex-tunnel-bptopo"/>, involves two logical sets of TPs and links: one set represents a direct node-to-node forwarding plane between a chain of underlay peers (shown with TP index 0 and 1), the other is a tunnel between Node A and Node D which relies on BIBE (shown with TP index 9) to encapsulate its traffic and forward it over non-BIBE CLs.
+        </t>
+        <figure anchor="fig-ex-tunnel-bptopo">
+          <name>BP Network Topology</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+      +--------+     +--------+     +--------+     +--------+
+      | Node A |     | Node B |     | Node C |     | Node D |
+      +--+---+-+     +-+----+-+     +-+----+-+     +-+----+-+
+        {9} {0}       {0}  {1}       {0}  {1}       {0}  {9}
+         |   |         |    |         |    |         |    |
+         |   '---------'    '---------'    '---------'    |
+         '------------------------------------------------'
+]]></artwork>
+        </figure>
+        <t>
+This scenario illustrates how ULN technology can be used not just for heterogeneous links between neighbors, but to capture complex effects of BIBE tunneling.
+        </t>
+      </section>
     </section>
     <section anchor="sec-doc-ack" numbered="false">
       <name>Acknowledgments</name>
