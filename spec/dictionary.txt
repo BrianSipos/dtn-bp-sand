@@ -111,6 +111,7 @@ LTPCL
 MACsec
 MAPID
 MAPIDs
+MAPP
 middlebox
 middleboxes
 misconfigured
@@ -203,6 +204,7 @@ UTF
 VC
 VCID
 VCIDs
+VCP
 VLAN
 wireshark
 Wireshark
