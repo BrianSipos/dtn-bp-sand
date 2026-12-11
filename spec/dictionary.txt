@@ -8,6 +8,7 @@ Adaptors
 addr
 ADU
 AE
+allocator
 anycast
 AOS
 APL
@@ -77,6 +78,7 @@ endian
 Endpts
 EPP
 EPPCL
+ethernet
 ethertype
 EUI
 extensibility
@@ -173,6 +175,7 @@ SHA
 SSL
 SSP
 STARTTLS
+subnet
 subnetwork
 subnetworks
 substate
@@ -190,6 +193,7 @@ UDP
 UDPCL
 UDPCLv
 uint
+ULA
 ULN
 ULNs
 underlayer
