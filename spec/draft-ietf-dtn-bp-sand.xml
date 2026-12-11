@@ -106,6 +106,25 @@ Plane   | |  BP Agent |<=======>|  BP Agent | |
         +---------------+     +---------------+    
 ]]></artwork>
       </figure>
+      <t>
+Within each node, a SAND entity communicates with its BP Agent through the data plane used for PDU transport and in the control plane both to receive node state and event data and to send discovery state and event data.
+This is depicted in <xref target="fig-entity-flows"/> for a single node.
+      </t>
+      <figure anchor="fig-entity-flows">
+        <name>Node-internal flows between entities</name>
+        <artwork align="center" type="ascii-art"><![CDATA[
+        +-------------------+
+        |    SAND Entity    |
+        +-------------------+
+          | ^    ^        |
+ SAND PDU | |    | Node   | Discovery
+Transport | |    | Data   | Data
+          v |    |        v
+        +-------------------+
+        |      BP Agent     |
+        +-------------------+
+]]></artwork>
+      </figure>
       <section anchor="sec-intro-scope">
         <name>Scope</name>
         <t>
@@ -1056,7 +1075,7 @@ This is accomplished by using one or all of the following as needed on each ULN 
         <ul>
           <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv4 multicast destination</li>
           <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv6 multicast destination.</li>
-          <li>Sending with <xref target="sec-msg-cl-type-btpuoe">BTPU-over-Ethernet</xref> to a multicast destination.</li>
+          <li>Sending with <xref target="sec-msg-cl-type-btpuoe">BTPU over Ethernet</xref> to a multicast destination.</li>
         </ul>
         <t>
 There is also the possibility of using one of the CCSDS space data link protocols in a broadcast mode over a specific virtual channel, but there is no well-known virtual channel identifier (VCID) reserved by SANA for this purpose.
@@ -1110,15 +1129,15 @@ The advertising node <bcp14>SHALL</bcp14> use CL segmentation as necessary to ad
         <section>
           <name>Ethernet Multicast Forwarding</name>
           <t>
-All SAND-participating nodes <bcp14>MAY</bcp14> listen for BTP-U messages on default ethertype by joining multicast group defined in <xref section="4.2.1" target="I-D.ek-dtn-ethernet"/> on all local termination points over which the entity is participating in discovery.
+All SAND-participating nodes <bcp14>MAY</bcp14> listen for BTPU messages on default ethertype by joining multicast group defined in <xref section="4.2.1" target="I-D.ek-dtn-ethernet"/> on all local termination points over which the entity is participating in discovery.
           </t>
           <t>
-When sending SAND Bundles over an Ethernet-only ULN to a group destination (see <xref target="sec-mode"/>), participating nodes will use this default BTPU-over-Ethernet with a MAC multicast configuration.
+When sending SAND Bundles over an Ethernet-only ULN to a group destination (see <xref target="sec-mode"/>), participating nodes will use this default BTPU over Ethernet with a MAC multicast configuration.
 Because a multicast destination is used, the advertising node <bcp14>MAY</bcp14> need to condition certain Ethernet parameters based on a specific ULN termination point to send from.
 The means by which an entity does this is implementation specific.
           </t>
           <t>
-To send bundles using BTPU-over-Ethernet on a specific local termination point:
+To send bundles using BTPU over Ethernet on a specific local termination point:
           </t>
           <ul>
             <li>
@@ -1129,7 +1148,7 @@ An implementation-defined Redundancy Factor <bcp14>SHALL</bcp14> be used based o
 If a specific destination MAC address is given that <bcp14>SHALL</bcp14> be used as its destination.
               </t>
               <t>
-Otherwise, if the termination point has an assigned Ethernet MAC address, a BTPU-over-Ethernet transfer <bcp14>SHALL</bcp14> be sent using the Ethernet multicast address for "All BP Nodes" as its destination.
+Otherwise, if the termination point has an assigned Ethernet MAC address, a BTPU over Ethernet transfer <bcp14>SHALL</bcp14> be sent using the Ethernet multicast address for "All BP Nodes" as its destination.
               </t>
             </li>
             <li>
@@ -1671,13 +1690,30 @@ If this parameter is absent there is no information about the required policy.
             <dd>
               <t>
 This pair uses key 6 and value type <tt>uint</tt> containing flags indicating which CL-specific roles the advertising node can act as.
-Details about how to interpret this general parameter are CL-type-specific.
+Details about how to interpret this general parameter are CL-type-specific, and not all roles will be meaningful to each CL type.
+The names and bit position of each common role is listed below.
+If this parameter is absent it is assumed that the advertising node can act as any valid role.
               </t>
-              <t>
-The role flag at bit 0 indicates that the node can act in a responder role.
-The role flag at bit 1 indicates that the node can act in an initiator role.
-If this parameter is absent it is assumed to be <tt>0b11</tt> (the node can be either role).
-              </t>
+              <dl>
+                <dt>responder (bit 0):</dt>
+                <dd>
+The role flag at bit 0 indicates that the node can act in a responder/listener role for connection-oriented transports.
+                </dd>
+                <dt>initiator (bit 1):</dt>
+                <dd>
+The role flag at bit 1 indicates that the node can act in an initiator/connector role for connection-oriented transports.
+                </dd>
+                <dt>receiver (bit 2):</dt>
+                <dd>
+The role flag at bit 2 indicates that the node can act in a receiver role to transfer bundle PDUs.
+Receiving in the CL will result in bundle reception to the advertising node.
+                </dd>
+                <dt>sender (bit 3):</dt>
+                <dd>
+The role flag at bit 3 indicates that the node can act in a sender role to transfer bundle PDUs.
+Sending in the CL is a consequence of bundle forwarding from the advertising node.
+                </dd>
+              </dl>
             </dd>
           </dl>
           <figure anchor="fig-msg-cl-general">
@@ -1695,6 +1731,8 @@ $$cl-common-grp //= (
 cl-role-flags = &(
     responder: 0,
     initiator: 1,
+    receiver: 2,
+    sender: 3,
 )
 ]]></sourcecode>
           </figure>
@@ -1845,20 +1883,58 @@ ccsds-mapid = 0..16
         </section>
         <section>
           <name>CL Types and Type-Specific Parameters</name>
+          <t>
+This section contains definitions of each of the CL Type values registered by this specification in <xref target="tab-iana-cl-type"/>, and provides a template to future CL Type registrations.
+Each CL Type needs to define if, when, and how it can use any of the common parameters defined above (registered in <xref target="tab-iana-cl-param"/>) and define any type-specific parameters needed for its operation.
+          </t>
         <section anchor="sec-msg-cl-type-tcpclv4">
           <name>TCPCLv4</name>
           <t>
 This CL type specifically refers to the TCP Convergence Layer (TCPCL) version 4 <xref target="RFC9174"/>.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 1.
           </t>
+          <figure anchor="fig-msg-cl-type-tcpclv4">
+            <name>TCPCLv4 protocol stacks</name>
+            <artwork align="center" type="ascii-art"><![CDATA[
++-----------------+
+|       BPv7      |
++-----------------+
+|     TCPCLv4     |
++-----------------+
+|    TLS (opt.)   |
++-----------------+
+|       TCP       |
++--------+--------+
+|  IPv4  |  IPv6  |
++--------+--------+
+]]></artwork>
+          </figure>
           <t>
-If the Bind Port Number parameter is absent, the default TCPCL port 4556 <bcp14>SHALL</bcp14> be used.
-The Transport Security Required parameter <bcp14>SHALL</bcp14> indicate both the Contact Header <tt>USE_TLS</tt> flag and the post-negotiation policy enforcement (<em>i.e.</em>, when the session will be disallowed).
-The Roles parameter <bcp14>SHALL</bcp14> indicate whether the TCPCL entity on the node can function as either active connector (value "initiator") or passive listener (value "responder") or both.
+This CL type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
+          <dl>
+            <dt>IP Bind List:</dt>
+            <dd>
+When present, this indicates the specific address(es) on which the entity is listening.
+If the IP Bind List parameter is absent, the entity is treated as listening on all addresses of the IP Address List and all resolved names of the DNS Name List from the parent Termination Point.
+            </dd>
+            <dt>Bind Port Number:</dt>
+            <dd>
+This indicates which port on the associated IP bind address(es) on which the entity is listening.
+If the Bind Port Number parameter is absent, the default TCPCL port 4556 <bcp14>SHALL</bcp14> be used.
+            </dd>
+            <dt>Transport Security Required:</dt>
+            <dd>
+The Transport Security Required parameter <bcp14>SHALL</bcp14> indicate both the Contact Header <tt>USE_TLS</tt> flag and the post-negotiation policy enforcement (<em>i.e.</em>, when the session will be disallowed).
+            </dd>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the TCPCL entity on the node can function as active connector (flag "initiator"), passive listener (flag "responder"), or both and whether the TCPCL entity is willing to send transfers (flag "sender"), receive transfers (flag "receiver"), or both.
+            </dd>
+          </dl>
           <t>
 The CL-specific parameters are listed below and correspond with the CDDL of <xref target="fig-cl-tcpclv4"/>.
-These are also registered in the IANA registry defined in <xref target="sec-iana-cl"/>.
+These are also registered as type-specific parameters in <xref target="tab-iana-cl-param-types"/>.
           </t>
           <dl>
             <dt>Message Type Support:</dt>
@@ -1909,14 +1985,48 @@ tcpcl-ext-type = 0 .. 0xFFFF
 This CL type specifically refers to the UDPCL Version 2 of <xref target="I-D.ietf-dtn-udpcl"/>.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 2.
           </t>
+          <figure anchor="fig-msg-cl-type-udpclv2">
+            <name>UDPCLv2 protocol stacks</name>
+            <artwork align="center" type="ascii-art"><![CDATA[
++-----------------+
+|       BPv7      |
++-----------------+
+|     UDPCLv2     |
++-----------------+
+|   DTLS (opt.)   |
++-----------------+
+|       UDP       |
++--------+--------+
+|  IPv4  |  IPv6  |
++--------+--------+
+]]></artwork>
+          </figure>
           <t>
-If the Bind Port Number parameter is absent, the default UDPCL port 4556 <bcp14>SHALL</bcp14> be used.
-The Transport Security Required parameter <bcp14>SHALL</bcp14> indicate the need for DTLS security when receiving CL messages.
-The Roles parameter <bcp14>SHALL</bcp14> indicate whether the UDPCL entity on the node can function as either transfer sender (value "initiator") or receiver (value "responder") or both.
+This CL type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
+          <dl>
+            <dt>IP Bind List:</dt>
+            <dd>
+When present, this indicates the specific address(es) on which the entity is listening.
+If the IP Bind List parameter is absent, the entity is treated as listening on all addresses of the IP Address List and all resolved names of the DNS Name List from the parent Termination Point.
+            </dd>
+            <dt>Bind Port Number:</dt>
+            <dd>
+This indicates which port on the associated IP bind address(es) on which the entity is listening.
+If the Bind Port Number parameter is absent, the default UDPCL port 4556 <bcp14>SHALL</bcp14> be used.
+            </dd>
+            <dt>Transport Security Required:</dt>
+            <dd>
+The Transport Security Required parameter <bcp14>SHALL</bcp14> indicate the need for DTLS security when receiving CL messages.
+            </dd>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the UDPCL entity on the node can function as transfer sender (flag "sender"), transfer receiver (flag "receiver"), or both.
+            </dd>
+          </dl>
           <t>
 The CL-specific parameters are listed below and correspond with the CDDL of <xref target="fig-cl-udpclv2"/>.
-These are also registered in the IANA registry defined in <xref target="sec-iana-cl"/>.
+These are also registered as type-specific parameters in <xref target="tab-iana-cl-param-types"/>.
           </t>
           <dl>
             <dt>Extension Support:</dt>
@@ -1944,53 +2054,135 @@ $$cl-udpclv2-grp //= (
           <name>LTPCL Over UDP or EPP</name>
           <t>
 The CL types defined in this section are variations of using the Licklider Transport Protocol (LTP) <xref target="RFC5326"/> to transport as a convergence layer protocol.
-Because SAND code points are fully specified, the full CL protocol stacks registered by this specification are the following.
+Because SAND code points are fully specified, the full CL protocol stacks registered by this specification in this section.
           </t>
+          <figure anchor="fig-msg-cl-type-ltpcl">
+            <name>LTPCL protocol stacks</name>
+            <artwork align="center" type="ascii-art"><![CDATA[
++-------------------------------+
+|              BPv7             |
++-------------------------------+
+|             LTPCL             |
++-------------------------------+
+|              LTP              |
++-------------+-----------------+
+|    UDP      |       EPP       |
++------+------+----------+------+
+| IPv4 | IPv6 | AOS-SDLP | USLP |
++------+------+----------+------+
+]]></artwork>
+          </figure>
           <t>
-The CCSDS profile of BPv7 includes a specification for this in Appendix&nbsp;<cref>TBD</cref> of <xref target="CCSDS-BPv7"/> using Client Service ID (CSID) value 5.
-Additionally the LTP-over-UDP binding is defined in <xref section="3.3" target="RFC7122"/>.
-The combination of LTP CSID 5 with UDP segment transport <bcp14>SHALL</bcp14> be identified by code point 3.
+The specifics of how LTP is used to transport BP PDUs are governed by the Client Service ID (CSID) contained in the header of each LTP data segment.
+The well-known CSID values are managed by IANA in the "LTP Client Service Identifiers" registry <xref target="IANA-LTP"/> with a delegation to SANA <xref target="SANA-LTP"/>.
+This specification supports (but does not require the use of) the following CSID values.
           </t>
+          <dl>
+            <dt>CSID 5:</dt>
+            <dd>
+The CCSDS blue book profile of BPv7 includes a specification for CSID 5 in Appendix&nbsp;<cref>TBD</cref> of <xref target="CCSDS-BPv7"/>.
+This mechanism is simply a single BP PDU in each LTP block, with the entire block being red-part data.
+            </dd>
+            <dt>CSID 4:</dt>
+            <dd>
+The CCSDS experimental profile of BPv7 includes a specification for CSID 4 in Appendix&nbsp;B2.1.4 of <xref target="CCSDS-BPv7-OB"/>.
+This mechanism allows aggregating one or more BP PDUs into each LTP block, with the entire block being red-part data.
+            </dd>
+            <dt>CSID 1:</dt>
+            <dd>
+There is no concrete specification for transporting BPv7 PDUs over LTP using CSID 1, as this code point is allocated to BPv6 in Appendix&nbsp;B3 of <xref target="CCSDS-BPv6"/>.
+For compatibility with existing implementations, this specification makes an allowance for a node to advertise that it supports BPv7 using CSID 1.
+For interoperability reasons, this mechanism is limited to a single BP PDU in each LTP block, with the entire block being all red-part or all green-part data.
+            </dd>
+          </dl>
           <t>
-There is also an LTP-over-EPP binding, using EPP Protocol Identifier code point 1, defined in Appendix&nbsp;B2 of <xref target="CCSDS-LTP"/>.
-The combination of LTP CSID 5 with EPP segment transport over AOS-SDLP <bcp14>SHALL</bcp14> be identified by code point 7.
-The combination of LTP CSID 5 with EPP segment transport over USLP <bcp14>SHALL</bcp14> be identified by code point 8.
+The use of UDP as an as an LTP segment transport is defined in <xref section="3.3" target="RFC7122"/>.
+The combination of BP over LTP over UDP <bcp14>SHALL</bcp14> be identified by code point 3.
+This LTP/UDP type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
+          <dl>
+            <dt>IP Bind List:</dt>
+            <dd>
+When present, this indicates the specific address(es) on which the LTP Engine is listening.
+If the IP Bind List parameter is absent, the LTP Engine is treated as listening on all addresses of the IP Address List and all resolved names of the DNS Name List from the parent Termination Point.
+            </dd>
+            <dt>Bind Port Number:</dt>
+            <dd>
+This indicates which port on the associated IP bind address(es) on which the LTP Engine is listening.
+If the Bind Port Number parameter is absent for LTP over UDP, the default LTP port 1113 <bcp14>SHALL</bcp14> be used.
+            </dd>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the node can function as LTP session sender (flag "sender"), session receiver (flag "receiver"), or both.
+            </dd>
+          </dl>
           <t>
-There is also a CCSDS experimental BPv7 specification which has allocated LTP CSID value 4 for aggregating BP PDUs.
-The use of LTP CSID 4 to transport one or more BP PDUs as defined in Appendix&nbsp;B2.1.4 of <xref target="CCSDS-BPv7-OB"/> <bcp14>SHALL</bcp14> be identified by code point 252.
+The use of CCSDS EPP as an LTP segment transport, using EPP Protocol Identifier code point 1, is defined in Appendix&nbsp;B2 of <xref target="CCSDS-LTP"/>.
+The combination of BP over LTP over EPP over AOS-SDLP <bcp14>SHALL</bcp14> be identified by code point 7.
+This LTP/EPP/AOS type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
+          <dl>
+            <dt>VCID List:</dt>
+            <dd>
+This indicates which VCIDs on the associated SCID on which the LTP Engine is listening.
+            </dd>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the node can function as LTP session sender (flag "sender"), session receiver (flag "receiver"), or both.
+            </dd>
+          </dl>
           <t>
-While there is no concrete specification for transporting BPv7 bundles over LTP using other LTP CSID values <xref target="IANA-LTP"/> <xref target="SANA-LTP"/>, this specification makes an allocation to allow a node to advertise that it is using other combinations of protocols.
-The use of LTP CSID 1 to transport single BP PDUs as defined for BPv6 in Appendix&nbsp;B3 of <xref target="CCSDS-BPv6"/> <bcp14>SHALL</bcp14> be identified by code point 253.
+The combination of BP over LTP over EPP over USLP <bcp14>SHALL</bcp14> be identified by code point 8.
+This LTP/EPP/USLP type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
+          <dl>
+            <dt>SCID Source-or-Destination:</dt>
+            <dd>
+This indicates how the SCID from the parent termination point is used in data link headers.
+            </dd>
+            <dt>VCID List:</dt>
+            <dd>
+This indicates which VCIDs on the associated SCID on which the LTP Engine is listening.
+            </dd>
+            <dt>MAPID List:</dt>
+            <dd>
+This indicates which MAPIDs on the associated VCID on which the LTP Engine is listening.
+            </dd>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the node can function as LTP session sender (flag "sender"), session receiver (flag "receiver"), or both.
+            </dd>
+          </dl>
           <t>
-If the Bind Port Number parameter is absent for LTP-over-UDP, the default LTP port 1113 <bcp14>SHALL</bcp14> be used.
-The Transport Security Required parameter has no use because the BPv7 binding to LTP does not specify a transport-layer security mechanism.
-The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the node can function as either session sender (value "initiator") or session receiver (value "responder") or both.
-          </t>
-          <t>
-The CL-specific parameters are listed below and correspond with the CDDL of <xref target="fig-cl-type-ltpcl"/>.
-These are also registered in the IANA registry defined in <xref target="sec-iana-cl"/>.
+The CL-specific parameters for all LTP-based types are listed below and correspond with the CDDL of <xref target="fig-cl-type-ltpcl"/>.
+These are also registered as type-specific parameters in <xref target="tab-iana-cl-param-types"/>.
           </t>
           <dl>
             <dt>Engine ID:</dt>
             <dd>
-This pair uses key -1 and value type <tt>uint</tt> to advertise the specific Engine ID used by this LTP entity when sending and correlating LTP segments.
+This pair uses key -1 and value type <tt>uint</tt> to indicate the specific Engine ID used by this LTP entity when sending and correlating LTP segments.
 Knowing the Engine ID of a peer before initiating or responding to LTP sessions is necessary for some implementations.
+This parameter <bcp14>SHALL</bcp14> be present for all LTP-based instances.
             </dd>
             <dt>Extension Support:</dt>
             <dd>
-This pair uses key -2 and value type of an array of LTP extension tag code points indicating which tags the advertising node supports.
+This pair uses key -2 and value type of an array of <tt>uint</tt> representing LTP extension tag code points, indicating which tags the advertising node supports.
 Well-known code points are managed in the "LTP Extension Tags" registry of <xref target="IANA-LTP"/>.
+If this parameter is absent there is no information about the extension support.
 There is no required minimum extension support defined for LTP.
+            </dd>
+            <dt>Client Service ID Support:</dt>
+            <dd>
+This pair uses key -3 and value type of an array of <tt>uint</tt> to indicate which LTP CSID values are supported for bundle transport.
+The interoperable set of CSID values is listed above.
+If this parameter is absent only the BPv7 default CSID 5 is assumed.
             </dd>
           </dl>
           <figure anchor="fig-cl-type-ltpcl">
-            <name>LTPCL Over UDP Parameters CDDL</name>
+            <name>LTPCL Parameters CDDL</name>
             <sourcecode type="cddl"><![CDATA[
 $cl-recv /= {
-    cl-base<(3/7/8/252/253)>,
+    cl-base<(3/7/8)>,
     * $$cl-ltp-grp
 }
 
@@ -2002,26 +2194,46 @@ $$cl-ltp-grp //= (
 $$cl-ltp-grp //= (
     -2: [+ uint]
 )
+; LTP Client Service ID support
+$$cl-ltp-grp //= (
+    -3: [+ uint]
+)
 ]]></sourcecode>
           </figure>
         </section>
         <section anchor="sec-msg-cl-type-btpuoe">
-          <name>BTPU-over-Ethernet</name>
+          <name>BTPU over Ethernet</name>
           <t>
-This CL type specifically refers to the transport of BTP-U PDUs <xref target="I-D.ietf-dtn-btpu"/> in Ethernet frames <xref target="I-D.ek-dtn-ethernet"/>.
+This CL type specifically refers to the transport of BTPU PDUs <xref target="I-D.ietf-dtn-btpu"/> in Ethernet frames <xref target="I-D.ek-dtn-ethernet"/>.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 4.
           </t>
+          <figure anchor="fig-msg-cl-type-btpuoe">
+            <name>BTPU over Ethernet protocol stacks</name>
+            <artwork align="center" type="ascii-art"><![CDATA[
++-----------------------+
+|          BPv7         |
++-----------------------+
+|          BTPU         |
++-----------------------+
+| 802.1AE MACsec (opt.) |
++-----------------------+
+|   802.1Q VLAN (opt.)  |
++-----------------------+
+|      Ethernet II      |
++-----------------------+
+]]></artwork>
+          </figure>
           <t>
 When this CL type is present, its parent TP instance <bcp14>SHALL</bcp14> contain at least a MAC Address List parameter.
 The parent TP instance <bcp14>MAY</bcp14> contain a MAC VLAN ID parameter to indicate that the frames associated with this binding use a VLAN tag.
           </t>
           <t>
 This CL type does not make use of any of the <xref target="sec-msg-cl-ip">IP-related parameters</xref> or the Transport Security Required parameter.
-The Roles parameter <bcp14>SHALL</bcp14> indicate whether the BTPU entity on the node can function as either transfer sender (value "initiator") or receiver (value "responder") or both.
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the BTPU entity on the node can function as transfer sender (flag "sender"), transfer receiver (flag "receiver"), or both.
           </t>
           <t>
 The CL-specific parameters are listed below and correspond with the CDDL of <xref target="fig-cl-btpuoe"/>.
-These are also registered in the IANA registry defined in <xref target="sec-iana-cl"/>.
+These are also registered as type-specific parameters in <xref target="tab-iana-cl-param-types"/>.
           </t>
           <t>
 <cref>This parameterization assumes there is a single well-known ethertype assigned by <xref target="I-D.ek-dtn-ethernet"/> and used by all implementations.</cref>
@@ -2030,7 +2242,7 @@ These are also registered in the IANA registry defined in <xref target="sec-iana
           <dl>
             <dt>Hint Support:</dt>
             <dd>
-This pair uses key -1 and value type of an array of BTP-U Hint Type code points indicating which extensions the advertising node supports.
+This pair uses key -1 and value type of an array of BTPU Hint Type code points indicating which extensions the advertising node supports.
 Well-known code points are managed in the "BTPU Hint Types" registry of <xref target="IANA-BP"/>.
 This information indicates support without needing to operate the actual CL. 
             </dd>
@@ -2054,17 +2266,60 @@ btpu-hint = 0x00 .. 0x7F
         <section anchor="sec-msg-cl-type-epp">
           <name>EPPCL Over SDLP</name>
           <t>
-The CL types defined in this section are variations of using the CCSDS Encapsulation Packet Protocol (EPP) <xref target="CCSDS-EPP"/> as a simple convergence layer, having the existing EPP Protocol Identifier code point 4 <xref target="CCSDS-BPv7-OB"/>, framed in one of the SDLP types.
+The CL types defined in this section are variations of using the CCSDS Encapsulation Packet Protocol (EPP) <xref target="CCSDS-EPP"/> as a simple convergence layer, having the existing EPP Protocol Identifier code point 4 <xref target="CCSDS-BPv7"/> <xref target="CCSDS-BPv7-OB"/>, framed in one of the SDLP types.
+The EPP uses have no other options, encoded parameters, or aggregations, so the diagram of <xref target="fig-msg-cl-type-eppcl"/> does not include an explicit "EPPCL" layer.
+          </t>
+          <figure anchor="fig-msg-cl-type-eppcl">
+            <name>EPPCL protocol stacks</name>
+            <artwork align="center" type="ascii-art"><![CDATA[
++-----------------+
+|       BPv7      |
++-----------------+
+|       EPP       |
++----------+------+
+| AOS-SDLP | USLP |
++----------+------+
+]]></artwork>
+          </figure>
+          <t>
 Because CL Type code points are fully specified, the full CL protocol stacks registered by this specification are the following.
           </t>
           <t>
 The EPPCL using EPP over AOS-SDLP <bcp14>SHALL</bcp14> be identified by code point 5.
-The parameter for VCID defined in <xref target="sec-msg-cl-ccsds"/> applies to this CL Type.
+This CL type use the following common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
+          <dl>
+            <dt>VCID List:</dt>
+            <dd>
+This indicates which VCIDs on the associated SCID on which the entity is sending or receiving.
+            </dd>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the EPP entity on the node can function as packet sender (flag "sender"), packet receiver (flag "receiver"), or both.
+            </dd>
+          </dl>
           <t>
 The EPPCL using EPP over USLP <bcp14>SHALL</bcp14> be identified by code point 6.
-The parameters for Source-or-Destination, VCID, and MAPID defined in <xref target="sec-msg-cl-ccsds"/> apply to this CL Type.
+This CL type use the following common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
+          <dl>
+            <dt>SCID Source-or-Destination:</dt>
+            <dd>
+This indicates how the SCID from the parent termination point is used in data link headers.
+            </dd>
+            <dt>VCID List:</dt>
+            <dd>
+This indicates which VCIDs on the associated SCID on which the entity is sending or receiving.
+            </dd>
+            <dt>MAPID List:</dt>
+            <dd>
+This indicates which MAPIDs on the associated VCID on which the entity is sending or receiving.
+            </dd>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the EPP entity on the node can function as packet sender (flag "sender"), packet receiver (flag "receiver"), or both.
+            </dd>
+          </dl>
           <t>
 These CL types do not make use of any of the <xref target="sec-msg-cl-ip">IP-related parameters</xref> or the Transport Security Required parameter.
 Any additional data-link-related parameters or security indications are exchanged outside of BP SAND.
@@ -2082,12 +2337,79 @@ $cl-recv /= {
 ]]></sourcecode>
           </figure>
         </section>
+        <section anchor="sec-msg-cl-type-bibe">
+          <name>BIBE</name>
+          <t>
+This CL type specifically refers to the transport of Bundle-in-Bundle Encapsulation (BIBE) PDUs <xref target="I-D.ietf-dtn-bibe"/> in BPv7 as an ADU.
+This CL type <bcp14>SHALL</bcp14> be identified by code point 9.
+          </t>
+          <figure anchor="fig-msg-cl-type-bibe">
+            <name>BIBE protocol stacks</name>
+            <artwork align="center" type="ascii-art"><![CDATA[
++-------------------+
+|        BPv7       |
++-------------------+
+|        BIBE       |
++-------------------+
+| BPv7 (opt. BPSec) |
++-------------------+
+]]></artwork>
+          </figure>
+          <t>
+This CL type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
+          </t>
+          <dl>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the BIBE entity on the node can function as transfer sender (flag "sender"), transfer receiver (flag "receiver"), or both.
+            </dd>
+          </dl>
+          <t>
+The CL-specific parameters are listed below and correspond with the CDDL of <xref target="fig-cl-type-bibe"/>.
+These are also registered as type-specific parameters in <xref target="tab-iana-cl-param-types"/>.
+          </t>
+          <dl>
+            <dt>BIBE EID:</dt>
+            <dd>
+This pair uses key -1 and value type <tt>embed-eid-structure</tt> from <xref section="4" target="I-D.ietf-dtn-eid-pattern"/> representing the registered EID to reach the BIBE entity on the neighbor node.
+This parameter <bcp14>SHALL</bcp14> be present for all BIBE instances.
+            </dd>
+          </dl>
+          <figure anchor="fig-cl-type-bibe">
+            <name>BIBE Parameters CDDL</name>
+            <sourcecode type="cddl"><![CDATA[
+$cl-recv /= {
+    cl-base<9>,
+    * $$cl-bibe-grp
+}
+
+; BIBE EID
+$$cl-bibe-grp //= (
+    -1: embed-eid-structure,
+)
+]]></sourcecode>
+          </figure>
+        </section>
         <section anchor="sec-msg-cl-type-tcpclv3">
           <name>TCPCLv3</name>
           <t>
 While there is no concrete specification for transporting BPv7 bundles over TCPCL version 3 <xref target="RFC7242"/>, this specification makes an allocation to allow a node to advertise that it is using this combination of protocols.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 254.
           </t>
+          <figure anchor="fig-msg-cl-type-tcpclv3">
+            <name>TCPCLv3 protocol stacks</name>
+            <artwork align="center" type="ascii-art"><![CDATA[
++-----------------+
+|       BPv7      |
++-----------------+
+|     TCPCLv3     |
++-----------------+
+|       TCP       |
++--------+--------+
+|  IPv4  |  IPv6  |
++--------+--------+
+]]></artwork>
+          </figure>
           <t>
 If the Port Number parameter is absent, the default TCPCL port 4556 <bcp14>SHALL</bcp14> be used.
 The TCPCL version 3 does not specify a transport-layer security mechanism.
@@ -2111,6 +2433,20 @@ $cl-recv /= {
 While there is no concrete specification for transporting BPv7 bundles over the experimental UDPCL <xref target="RFC7122"/>, this specification makes an allocation to allow a node to express that it is using this combination of protocols.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 255.
           </t>
+          <figure anchor="fig-msg-cl-type-udpcl7122">
+            <name>Experimental UDPCL protocol stacks</name>
+            <artwork align="center" type="ascii-art"><![CDATA[
++-----------------+
+|       BPv7      |
++-----------------+
+|      UDPCL      |
++-----------------+
+|       UDP       |
++--------+--------+
+|  IPv4  |  IPv6  |
++--------+--------+
+]]></artwork>
+          </figure>
           <t>
 This document specifies no CL-specific parameters, which corresponds with the CDDL of <xref target="fig-cl-udpcl-7122"/>.
           </t>
@@ -3218,48 +3554,43 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             </tr>
             <tr>
               <td>3</td>
-              <td>LTPCL CSID 5 Over UDP</td>
+              <td>LTPCL over UDP</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
               <td>4</td>
-              <td>BTP-U Over Ethernet</td>
+              <td>BTPU over Ethernet</td>
               <td><xref target="sec-msg-cl-type-btpuoe"/> of [This specification]</td>
             </tr>
             <tr>
               <td>5</td>
-              <td>EPP Over AOS-SDLP</td>
+              <td>EPP over AOS-SDLP</td>
               <td><xref target="sec-msg-cl-type-epp"/> of [This specification]</td>
             </tr>
             <tr>
               <td>6</td>
-              <td>EPP Over USLP</td>
+              <td>EPP over USLP</td>
               <td><xref target="sec-msg-cl-type-epp"/> of [This specification]</td>
             </tr>
             <tr>
               <td>7</td>
-              <td>LTPCL CSID 5 Over EPP over AOS-SDLP</td>
+              <td>LTPCL over EPP over AOS-SDLP</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
               <td>8</td>
-              <td>LTPCL CSID 5 Over EPP over USLP</td>
+              <td>LTPCL over EPP over USLP</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>9 to 251</td>
+              <td>9</td>
+              <td>BIBE</td>
+              <td><xref target="sec-msg-cl-type-bibe"/> of [This specification]</td>
+            </tr>
+            <tr>
+              <td>10 to 253</td>
               <td>unassigned</td>
               <td/>
-            </tr>
-            <tr>
-              <td>252</td>
-              <td><cref>LTPCL CSID 4 Over UDP</cref></td>
-              <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
-            </tr>
-            <tr>
-              <td>253</td>
-              <td><cref>LTPCL CSID 1 Over UDP</cref></td>
-              <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
               <td>254</td>
@@ -3296,7 +3627,6 @@ Specifications of new type-specific parameters need to define the associated CL 
             </tr>
           </thead>
           <tbody>
-            <tr><td colspan="4">TCPCLv4</td></tr>
             <tr>
               <td>1</td>
               <td>-1</td>
@@ -3315,32 +3645,41 @@ Specifications of new type-specific parameters need to define the associated CL 
               <td>Transfer Extension Type Support</td>
               <td><xref target="sec-msg-cl-type-tcpclv4"/> of [This specification]</td>
             </tr>
-            <tr><td colspan="4">UDPCLv2</td></tr>
             <tr>
               <td>2</td>
               <td>-1</td>
               <td>Extension Support</td>
               <td><xref target="sec-msg-cl-type-udpclv2"/> of [This specification]</td>
             </tr>
-            <tr><td colspan="4">LTPCL Variants</td></tr>
             <tr>
-              <td>3,7,8,252,253</td>
+              <td>3,7,8</td>
               <td>-1</td>
               <td>Engine ID</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>3,7,8,252,253</td>
+              <td>3,7,8</td>
               <td>-2</td>
               <td>Extension Support</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
-            <tr><td colspan="4">BTPU Variants</td></tr>
+            <tr>
+              <td>3,7,8</td>
+              <td>-3</td>
+              <td>Client Service ID Support</td>
+              <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
+            </tr>
             <tr>
               <td>4</td>
               <td>-1</td>
               <td>Hint Support</td>
               <td><xref target="sec-msg-cl-type-btpuoe"/> of [This specification]</td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td>-1</td>
+              <td>BIBE EID</td>
+              <td><xref target="sec-msg-cl-type-bibe"/> of [This specification]</td>
             </tr>
           </tbody>
         </table>
@@ -3731,6 +4070,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-dtn-udpcl.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-dtn-btpu.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ek-dtn-ethernet.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-dtn-bibe.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-dtn-eid-pattern.xml"/>
       </references>
       <references>
