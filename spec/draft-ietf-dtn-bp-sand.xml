@@ -1785,8 +1785,8 @@ A parameter being present in this section does not imply that it is relevant to 
 These parameters are in addition to ULN TP information defined in <xref target="sec-msg-uln-ccsds"/> to construct global identifiers in the data plane.
           </t>
           <t>
-Within this document, the term "AOS-SDLP" is used to mean the Virtual Channel Packet service of the Advanced Orbiting Systems SDLP (AOS-SDLP) <xref target="CCSDS-AOS"/>.
-Within this document, the term "USLP" is used to mean the Multiplexer Access Point Packet service of the Unified Space Data Link Protocol (USLP) <xref target="CCSDS-USLP"/>.
+Within this document, the term "AOS-SDLP" is used to mean the Virtual Channel Packet (VCP) service of the Advanced Orbiting Systems SDLP (AOS-SDLP) <xref target="CCSDS-AOS"/>.
+Within this document, the term "USLP" is used to mean the Multiplexer Access Point Packet (MAPP) service or VCP service of the Unified Space Data Link Protocol (USLP) <xref target="CCSDS-USLP"/>.
 Other services provided by those data link entities are not used here.
           </t>
           <dl>
@@ -3930,7 +3930,7 @@ This is depicted in <xref target="fig-ex-gateway-bptopo"/> for the BP topology l
 ]]></artwork>
         </figure>
         <t>
-Specific example addresses for each ULN instance are shown in <xref target="tab-ex-gateway-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt>, with node 2 additionally accessible via USLP over VCID 60 and MAPID 1.
+Specific example addresses for each ULN instance are shown in <xref target="tab-ex-gateway-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt>, with node 2 additionally accessible via MAPP/USLP with VCID 60 and MAPID 1.
         </t>
         <table align="center" anchor="tab-ex-gateway-uln">
           <name>ULN Instance Parameters</name>
@@ -3961,7 +3961,7 @@ Specific example addresses for each ULN instance are shown in <xref target="tab-
             <tr>
               <td>1</td>
               <td>
-                <t>CCSDS GSCID: (4, TBD2)</t>
+                <t>CCSDS GSCID: USLP (4), TBD2</t>
                 <t>SCID Source-or-Destination: DESTINATION</t>
                 <t>VCID List: 60</t>
                 <t>MAPID List: 1</t>
@@ -4188,7 +4188,7 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
             <tr>
               <td>1</td>
               <td>
-                <t>CCSDS GSCID: (1, TBD2)</t>
+                <t>CCSDS GSCID: AOS (1), TBD2</t>
                 <t>VCID List: 61</t>
                 <t>Link MTU: 2048</t>
               </td>
@@ -4196,7 +4196,7 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
             <tr>
               <td>2</td>
               <td>
-                <t>CCSDS GSCID: (1, TBD2)</t>
+                <t>CCSDS GSCID: AOS (1), TBD2</t>
                 <t>VCID List: 62</t>
                 <t>Link MTU: 256</t>
               </td>
@@ -4205,7 +4205,7 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
               <td rowspan="2">3</td>
               <td>0</td>
               <td>
-                <t>CCSDS GSCID: (1, TBD3)</t>
+                <t>CCSDS GSCID: AOS (1), TBD3</t>
                 <t>VCID List: 61</t>
                 <t>Link MTU: 2048</t>
               </td>
@@ -4213,7 +4213,7 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
             <tr>
               <td>1</td>
               <td>
-                <t>CCSDS GSCID: (1, TBD3)</t>
+                <t>CCSDS GSCID: AOS (1), TBD3</t>
                 <t>VCID List: 62</t>
                 <t>Link MTU: 256</t>
               </td>
@@ -4221,7 +4221,8 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
           </tbody>
         </table>
         <t>
-This scenario of a router reaching neighbors through multiple protocol stacks, or through equivalent stacks with distinct parameters, is an expected typical situation.
+This scenario of a router reaching neighbors through multiple protocol stacks, or through equivalent stacks with distinct parameters, is an expected situation.
+This is because nodes are likely to contain multiple terminals (or multiple channels accessed via a single terminal) with support for different modulation and coding characteristics (and thus different data rates, MTU sizes, <em>etc.</em>) and with different validity schedules.
         </t>
       </section>
       <section anchor="sec-ex-tunnel">
@@ -4236,8 +4237,8 @@ This example tunneled scenario, depicted in <xref target="fig-ex-tunnel-bptopo"/
       | Node A |     | Node B |     | Node C |     | Node D |
       +--+---+-+     +-+----+-+     +-+----+-+     +-+----+-+
         {9} {0}       {0}  {1}       {0}  {1}       {0}  {9}
-         |   |         |    |         |    |         |    |
-         |   '---------'    '---------'    '---------'    |
+         |    \       /      \       /      \       /     |
+         |     '-----'        '-----'        '-----'      |
          '------------------------------------------------'
 ]]></artwork>
         </figure>
