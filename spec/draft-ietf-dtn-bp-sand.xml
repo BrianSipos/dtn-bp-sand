@@ -3812,7 +3812,7 @@ Future updates to LTP binding specifications could require or recommend more str
     <section anchor="sec-ex-scenario">
       <name>Example Scenarios</name>
       <t>
-This section contains some simple scenarios which show how the various capabilities of BP SAND are needed in specific circumstances, and how some of the different <xref format="title" target="sec-ops"/> affect how a SAND deployment can be used.
+This section contains several simple scenarios which show how the various capabilities of BP SAND are needed in specific circumstances, and how some of the different <xref format="title" target="sec-ops"/> affect how a SAND deployment can be used.
       </t>
       <t>
 These examples illustrate that while SAND shares many concepts with MANET NHDP <xref target="RFC6130"/>, the fact that BP naming (and numbering) is associated with each node while IP numbering is associated with each interface changes the nuance of how information is managed, exchanged, and synthesized.
@@ -3828,8 +3828,8 @@ Examples with SCID numbering use TBD.
         <name>Single-ULN Router in an IP Domain</name>
         <t>
 In this example, a BP router (Node 2) has connectivity to an IP-based ULN through one TP (index 0), through which it acts as a router for nodes with time-varying operation (<em>e.g.</em>, a power schedule) or time-varying reachability (<em>e.g.</em>, caused by geometry or kinematics).
-This is depicted in <xref target="fig-ex-single-bptopo"/> for the BP topology layer <xref target="RFC8345"/>, which does not explicitly show any time-variance in the links.
-The other nodes on that ULN can be reachable separately or simultaneously depending on the state of those time-varying links.
+This is shown in <xref target="fig-ex-single-bptopo"/> for the BP topology layer <xref target="RFC8345"/>, which does not explicitly show the time-varying aspects of the links.
+The other nodes on that ULN can be reachable separately or simultaneously, depending on the state of those time-varying links.
 When there is traffic between the edge nodes and the links are not up simultaneously the router acts as storage for that traffic.
         </t>
         <figure anchor="fig-ex-single-bptopo">
@@ -3844,7 +3844,7 @@ When there is traffic between the edge nodes and the links are not up simultaneo
 ]]></artwork>
         </figure>
         <t>
-The router and the edge nodes all have IPv6 link-local and/or global addresses as long as they are in the same prefix and are reachable at the ULN layer when links are up.
+The router and the edge nodes all have IPv6 link-local and/or global addresses, and are reachable at the IP underlayer as long as they are in the same prefix and each node has proper IP routing configuration when links are up.
 Specific example addresses for each ULN instance are shown in <xref target="tab-ex-single-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt>.
         </t>
         <table align="center" anchor="tab-ex-single-uln">
@@ -3884,7 +3884,7 @@ Specific example addresses for each ULN instance are shown in <xref target="tab-
           </tbody>
         </table>
         <t>
-This supporting network is depicted in <xref target="fig-ex-single-ulntopo"/> for the IP underlayer, depicting the possible links in that topology layer.
+This supporting network is shown in <xref target="fig-ex-single-ulntopo"/> for the IP underlayer, depicting the possible links in that topology layer.
         </t>
         <figure anchor="fig-ex-single-ulntopo">
           <name>Supporting IP Network Topology</name>
@@ -3900,7 +3900,7 @@ This supporting network is depicted in <xref target="fig-ex-single-ulntopo"/> fo
         </figure>
         <t>
 The router advertises its presence on the IP-based ULN through its TP to the edge nodes when its internal schedule indicates that link(s) should be up and the other node(s) reachable.
-In turn, those participating edge nodes can advertise their own credentials and local topology so that the router can confirm its own reachability (and possibly also link metrics as seen by the nodes).
+In turn, those participating edge nodes can advertise their own <xref target="sec-msg-credential">credentials</xref> and <xref target="sec-msg-localtopo">local topology</xref> so that the router can confirm its own reachability (and possibly also link metrics as seen by the nodes).
 After that, the router can include those edge nodes in its own local topology advertisement so that each edge can observe that its peer nodes are reachable indirectly via that router.
         </t>
         <t>
@@ -3910,8 +3910,10 @@ This scenario can be extrapolated to any number of edge nodes operating on the s
       <section anchor="sec-ex-gateway">
         <name>Gateway Router in an IP Domain</name>
         <t>
-In this example, a BP router (Node 2) has connectivity to an arbitrary ULN through one TP (index 0), able to reach nodes attached to that ULN or reachable via other routers, and to an IP-based ULN through another TP (index 1), through which it acts as a router (just as in <xref target="sec-ex-single"/>) as well as a gateway to other reachable nodes.
-This is depicted in <xref target="fig-ex-gateway-bptopo"/> for the BP topology layer.
+In this example, a BP router (Node 2) has two TPs.
+Through TP index 1, the router has reachability via an arbitrary ULN, through which is able to reach nodes in that ULN or reachable via other BP routers in that ULN.
+Through TP index 0, the router has reachability via an IP-based ULN, through which it acts as a BP router (just as in <xref target="sec-ex-single"/>) as well as a BP gateway to other nodes via TP index 1.
+This is shown in <xref target="fig-ex-gateway-bptopo"/> for the BP topology layer.
         </t>
         <figure anchor="fig-ex-gateway-bptopo">
           <name>BP Network Topology</name>
@@ -3979,8 +3981,8 @@ Specific example addresses for each ULN instance are shown in <xref target="tab-
           </tbody>
         </table>
         <t>
-In this scenario, it is an implementation or policy decision about whether or not the routing node advertises any or all of: the existence of its own TP index 0, any particular parameters associated with the other ULN, or any 1-hop neighbors on that other ULN.
-When possible, the router will avoid including CL instances associated with TP index 0 when advertising via TP index 1.
+In this scenario, implementation and/or policy determines which, if any, of the following the routing node advertises: the existence of its own TP index 0, any particular parameters associated with the other ULN, or any 1-hop neighbors on that other ULN.
+When possible, the router will avoid including CL instances associated with TP index 0 when advertising via TP index 1 (see <xref target="sec-ops-ctxspecific"/>).
         </t>
         <t>
 This scenario can be extrapolated to any number of edge nodes in the BP stub network accessing a larger network via a gateway.
@@ -3990,7 +3992,7 @@ This scenario can be extrapolated to any number of edge nodes in the BP stub net
         <name>Multi-Homed Router in an IP Domain</name>
         <t>
 In this example, a BP router (Node 2) has connectivity to an IP-based ULN through one TP (index 0), through which it acts as a router for nodes on disjoint IP prefixes.
-This is depicted in <xref target="fig-ex-multihome-bptopo"/> for the BP topology layer, which does not explicitly show the multiple addresses assigned to router TP index 0.
+This is shown in <xref target="fig-ex-multihome-bptopo"/> for the BP topology layer, which does not explicitly show the multiple addresses assigned to router TP index 0.
         </t>
         <figure anchor="fig-ex-multihome-bptopo">
           <name>BP Network Topology</name>
@@ -4004,7 +4006,7 @@ This is depicted in <xref target="fig-ex-multihome-bptopo"/> for the BP topology
 ]]></artwork>
         </figure>
         <t>
-In this scenario, the BP topology is superficially identical to the example in <xref target="sec-ex-single"/> but the router's TP is associated with multiple IP addresses, each in different prefix associated with a different edge node.
+In this scenario, the BP topology is superficially identical to the example in <xref target="sec-ex-single"/> but the router's TP is associated with multiple IP addresses, each in a different prefix associated with a different edge node.
 Specific example addresses for each ULN instance are shown in <xref target="tab-ex-gateway-uln"/> which are under the prefix <tt>fdcc:2847:e688::/64</tt> and <tt>fdf7:5450:25c7::/64</tt>.
         </t>
         <table align="center" anchor="tab-ex-multihome-uln">
@@ -4044,7 +4046,7 @@ Specific example addresses for each ULN instance are shown in <xref target="tab-
           </tbody>
         </table>
         <t>
-This supporting network is depicted in <xref target="fig-ex-single-ulntopo"/> for the IP underlayer, illustrating the separate IP interfaces and possible links in that topology layer.
+This supporting network is shown in <xref target="fig-ex-single-ulntopo"/> for the IP underlayer, illustrating the separate IP interfaces and possible links in that topology layer.
         </t>
         <figure anchor="fig-ex-multihome-ulntopo">
           <name>Supporting IP Network Topology</name>
@@ -4068,8 +4070,8 @@ This scenario can be extrapolated to any number of edge nodes operating on any n
 The multi-homed scenario of <xref target="sec-ex-multihome"/>, which can be modeled as multiple ULN addresses associated with the same TP, can be generalized to a scenario where the routing node accesses different neighbors using entirely different ULN technologies.
         </t>
         <t>
-In this example, a BP router (Node 2) has connectivity to multiple ULN through multiple TPs, through which it acts as a router for nodes on disjoint underlayer network and/or link technologies.
-This is depicted in <xref target="fig-ex-multitech-bptopo"/> for the BP topology layer, which does not explicitly show the technologies associated with each TP or ULN.
+In this example, a BP router (Node 2) has connectivity to multiple ULN through multiple TPs, through which it acts as a router for nodes using disjoint underlayer networks and/or link technologies.
+This is shown in <xref target="fig-ex-multitech-bptopo"/> for the BP topology layer, which does not explicitly show the technologies associated with each TP or ULN.
         </t>
         <figure anchor="fig-ex-multitech-bptopo">
           <name>BP Network Topology</name>
@@ -4129,7 +4131,7 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
           </tbody>
         </table>
         <t>
-This scenario of a router reaching different neighbors through different protocol stacks, with BP being the consistent layer throughout, is typical of architectural discussion in the CCSDS.
+This scenario, in which a router reaches different neighbors through different protocol stacks while BP provides a common end-to-end layer, is typical of architectures considered by CCSDS.
         </t>
       </section>
       <section anchor="sec-ex-multipath">
@@ -4140,7 +4142,7 @@ This might represent multiple physical links that operate in different radio fre
         </t>
         <t>
 In this example, a BP router (Node 2) has connectivity to one of its edge nodes (node 3) through multiple technologies with distinct TP parameters.
-This is depicted in <xref target="fig-ex-multipath-bptopo"/> for the BP topology layer, which does not explicitly show the technologies associated with each TP or ULN.
+This is shown in <xref target="fig-ex-multipath-bptopo"/> for the BP topology layer, which does not explicitly show the technologies associated with each TP or ULN.
         </t>
         <figure anchor="fig-ex-multipath-bptopo">
           <name>BP Network Topology</name>
