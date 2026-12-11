@@ -7,6 +7,7 @@ acknowledgements
 Adaptors
 addr
 ADU
+allocator
 anycast
 AOS
 APL
@@ -16,6 +17,7 @@ Babun
 BCB
 BCP
 BER
+BIBE
 bool
 BPA
 BPbis
@@ -75,6 +77,7 @@ endian
 Endpts
 EPP
 EPPCL
+ethernet
 ethertype
 EUI
 extensibility
@@ -107,6 +110,7 @@ lt
 LTP
 LTPCL
 MAPID
+MAPP
 middlebox
 middleboxes
 misconfigured
@@ -168,6 +172,7 @@ SHA
 SSL
 SSP
 STARTTLS
+subnet
 subnetwork
 subnetworks
 substate
@@ -185,6 +190,7 @@ UDP
 UDPCL
 UDPCLv
 uint
+ULA
 ULN
 ULNs
 underlayer
@@ -198,6 +204,8 @@ USLP
 UTF
 VC
 VCID
+VCIDs
+VCP
 VLAN
 wireshark
 Wireshark

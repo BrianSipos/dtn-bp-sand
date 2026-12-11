@@ -1569,10 +1569,10 @@ Unlike IP-related ULN termination points (see <xref target="sec-msg-uln-ip"/>), 
 Each version of SDLP uses a unique, version-qualified SCID to identify either the sending or receiving node within each data link frame.
           </t>
           <dl>
-            <dt>CCSDS Spacecraft Identifier:</dt>
+            <dt>CCSDS GSCID:</dt>
             <dd>
 This pair uses key 6 and value type <tt>ccsds-scid</tt> indicating the Transfer Frame Version Number and Spacecraft Identifier (SCID) number of the advertising node in the CCSDS ecosystem.
-Together these two numbers compose the derived global SCID (GSCID), but they are represented in SAND as separate values.
+Together these two numbers compose the derived Global SCID (GSCID), but they are represented in SAND as separate values.
 The registry of qualified SCID is maintained by SANA <xref target="SANA-SCID"/>.
 If this parameter is absent then other means of determining an associated SCID are needed, or when the advertising node only uses the data frame SCID as the source entity.
             </dd>
@@ -1580,11 +1580,11 @@ If this parameter is absent then other means of determining an associated SCID a
           <figure anchor="fig-msg-uln-ccsds">
             <name>CCSDS Termination Point Parameters CDDL</name>
             <sourcecode type="cddl"><![CDATA[
-; Spacecraft Identifier
+; Global Spacecraft Identifier
 $$uln-grp //= (
-    6: ccsds-scid
+    6: ccsds-gscid
 )
-ccsds-scid = [
+ccsds-gscid = [
     ; Transfer frame version number
     version: 1..4,
     ; Spacecraft identifier
@@ -1785,8 +1785,8 @@ A parameter being present in this section does not imply that it is relevant to 
 These parameters are in addition to ULN TP information defined in <xref target="sec-msg-uln-ccsds"/> to construct global identifiers in the data plane.
           </t>
           <t>
-Within this document, the term "AOS-SDLP" is used to mean the Virtual Channel Packet service of the Advanced Orbiting Systems SDLP (AOS-SDLP) <xref target="CCSDS-AOS"/>.
-Within this document, the term "USLP" is used to mean the Multiplexer Access Point Packet service of the Unified Space Data Link Protocol (USLP) <xref target="CCSDS-USLP"/>.
+Within this document, the term "AOS-SDLP" is used to mean the Virtual Channel Packet (VCP) service of the Advanced Orbiting Systems SDLP (AOS-SDLP) <xref target="CCSDS-AOS"/>.
+Within this document, the term "USLP" is used to mean the Multiplexer Access Point Packet (MAPP) service or VCP service of the Unified Space Data Link Protocol (USLP) <xref target="CCSDS-USLP"/>.
 Other services provided by those data link entities are not used here.
           </t>
           <dl>
@@ -3752,6 +3752,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3444.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3552.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3971.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4193.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4632.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4838.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4861.xml"/>
@@ -3770,6 +3771,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8415.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9164.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9542.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9758.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-tvr-requirements.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.irtf-dtnrg-ipnd.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.sipos-dtn-edge-zeroconf.xml"/>
@@ -3813,6 +3815,446 @@ Similarly, the definition of segment transport over EPP/SDLP <xref target="CCSDS
 A consequence of this in BP SAND is that successful use of LTP in a zero-configuration case between any two nodes requires each block-sending node to advertise its LTP listening parameters, including appropriate <xref target="sec-msg-cl-general">roles</xref>, so that they can be used by a block-receiving node for transport of report segments back to the sending node.
 Future updates to LTP binding specifications could require or recommend more strict relationships to make zero-configuration use more straightforward.
       </t>
+    </section>
+    <section anchor="sec-ex-scenario">
+      <name>Example Scenarios</name>
+      <t>
+This section contains several simple scenarios which show how the various capabilities of BP SAND are needed in specific circumstances, and how some of the different <xref format="title" target="sec-ops"/> affect how a SAND deployment can be used.
+      </t>
+      <t>
+These examples illustrate that while SAND shares many concepts with MANET NHDP <xref target="RFC6130"/>, the fact that BP naming (and numbering) is associated with each node while IP numbering is associated with each interface changes the nuance of how information is managed, exchanged, and synthesized.
+Some examples also illustrate the subtleties of CCSDS SDLP numbering as an underlayer technology.
+      </t>
+      <t>
+All example nodes are numbered under the example IPN allocator 977000 reserved by IANA <xref target="RFC9758"/>.
+Examples with IPv6 addressing use the unique local addressing (ULA) block <tt>fc00::/7</tt> reserved by IANA <xref target="RFC4193"/>.
+Examples with EUI-48 MAC addressing use the unicast block <tt>00‑00‑5E‑00‑53‑00</tt> through <tt>00‑00‑5E‑00‑53‑FF</tt> reserved for documentation by IANA <xref target="RFC9542"/>.
+Examples with SCID numbering use TBD.
+      </t>
+      <section anchor="sec-ex-single">
+        <name>Single-ULN Router in an IP Domain</name>
+        <t>
+In this example, a BP router (Node 2) has connectivity to an IP-based ULN through one TP (index 0), through which it acts as a router for nodes with time-varying operation (<em>e.g.</em>, a power schedule) or time-varying reachability (<em>e.g.</em>, caused by geometry or kinematics).
+This is shown in <xref target="fig-ex-single-bptopo"/> for the BP topology layer <xref target="RFC8345"/>, which does not explicitly show the time-varying aspects of the links.
+The other nodes on that ULN can be reachable separately or simultaneously, depending on the state of those time-varying links.
+When there is traffic between the edge nodes and the links are not up simultaneously the router acts as storage for that traffic.
+        </t>
+        <figure anchor="fig-ex-single-bptopo">
+          <name>BP Network Topology</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+      +--------+     +--------+     +--------+
+      | Node 1 |     | Node 2 |     | Node 3 |
+      +----+---+     +----+---+     +----+---+
+          {0}            {0}            {0}
+            \            / \            /
+             '----------'   '----------'
+]]></artwork>
+        </figure>
+        <t>
+The router and the edge nodes all have IPv6 link-local and/or global addresses, and are reachable at the IP underlayer as long as they are in the same prefix and each node has proper IP routing configuration when links are up.
+Specific example addresses for each ULN instance are shown in <xref target="tab-ex-single-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt>.
+        </t>
+        <table align="center" anchor="tab-ex-single-uln">
+          <name>ULN Instance Parameters</name>
+          <thead>
+            <tr>
+              <th>Node Number</th>
+              <th>TP Index</th>
+              <th>Parameters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0001</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0002</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0003</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <t>
+This supporting network is shown in <xref target="fig-ex-single-ulntopo"/> for the IP underlayer, depicting the possible links in that topology layer.
+        </t>
+        <figure anchor="fig-ex-single-ulntopo">
+          <name>Supporting IP Network Topology</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+                   +--------+
+           .---->{}| Node 1 |
++--------+ v       +--------+
+| Node 2 |{}
++--------+ ^       +--------+
+           '---->{}| Node 3 |
+                   +--------+
+]]></artwork>
+        </figure>
+        <t>
+The router advertises its presence on the IP-based ULN through its TP to the edge nodes when its internal schedule indicates that link(s) should be up and the other node(s) reachable.
+In turn, those participating edge nodes can advertise their own <xref target="sec-msg-credential">credentials</xref> and <xref target="sec-msg-localtopo">local topology</xref> so that the router can confirm its own reachability (and possibly also link metrics as seen by the nodes).
+After that, the router can include those edge nodes in its own local topology advertisement so that each edge can observe that its peer nodes are reachable indirectly via that router.
+        </t>
+        <t>
+This scenario can be extrapolated to any number of edge nodes operating on the same time-varying ULN.
+        </t>
+      </section>
+      <section anchor="sec-ex-gateway">
+        <name>Gateway Router in an IP Domain</name>
+        <t>
+In this example, a BP router (Node 2) has two TPs.
+Through TP index 1, the router has reachability via an arbitrary ULN, through which is able to reach nodes in that ULN or reachable via other BP routers in that ULN.
+Through TP index 0, the router has reachability via an IP-based ULN, through which it acts as a BP router (just as in <xref target="sec-ex-single"/>) as well as a BP gateway to other nodes via TP index 1.
+This is shown in <xref target="fig-ex-gateway-bptopo"/> for the BP topology layer.
+        </t>
+        <figure anchor="fig-ex-gateway-bptopo">
+          <name>BP Network Topology</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+                     -----------
+                    | other ULN |
+                     -----------
+                          |
+                         {1}
+      +--------+     +--------+     +--------+
+      | Node 1 |     | Node 2 |     | Node 3 |
+      +----+---+     +----+---+     +----+---+
+          {0}            {0}            {0}
+            \            / \            /
+             '----------'   '----------'
+]]></artwork>
+        </figure>
+        <t>
+Specific example addresses for each ULN instance are shown in <xref target="tab-ex-gateway-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt>, with node 2 additionally accessible via MAPP/USLP with VCID 60 and MAPID 1.
+        </t>
+        <table align="center" anchor="tab-ex-gateway-uln">
+          <name>ULN Instance Parameters</name>
+          <thead>
+            <tr>
+              <th>Node Number</th>
+              <th>TP Index</th>
+              <th>Parameters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0001</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">2</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0002</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>CCSDS GSCID: USLP (4), TBD2</t>
+                <t>SCID Source-or-Destination: DESTINATION</t>
+                <t>VCID List: 60</t>
+                <t>MAPID List: 1</t>
+                <t>Link MTU: 2048</t>
+              </td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0003</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <t>
+In this scenario, implementation and/or policy determines which, if any, of the following the routing node advertises: the existence of its own TP index 0, any particular parameters associated with the other ULN, or any 1-hop neighbors on that other ULN.
+When possible, the router will avoid including CL instances associated with TP index 0 when advertising via TP index 1 (see <xref target="sec-ops-ctxspecific"/>).
+        </t>
+        <t>
+This scenario can be extrapolated to any number of edge nodes in the BP stub network accessing a larger network via a gateway.
+        </t>
+      </section>
+      <section anchor="sec-ex-multihome">
+        <name>Multi-Homed Router in an IP Domain</name>
+        <t>
+In this example, a BP router (Node 2) has connectivity to an IP-based ULN through one TP (index 0), through which it acts as a router for nodes on disjoint IP prefixes.
+This is shown in <xref target="fig-ex-multihome-bptopo"/> for the BP topology layer, which does not explicitly show the multiple addresses assigned to router TP index 0.
+        </t>
+        <figure anchor="fig-ex-multihome-bptopo">
+          <name>BP Network Topology</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+      +--------+     +--------+     +--------+
+      | Node 1 |     | Node 2 |     | Node 3 |
+      +----+---+     +----+---+     +----+---+
+          {0}            {0}            {0}
+            \            / \            /
+             '----------'   '----------'
+]]></artwork>
+        </figure>
+        <t>
+In this scenario, the BP topology is superficially identical to the example in <xref target="sec-ex-single"/> but the router's TP is associated with multiple IP addresses, each in a different prefix associated with a different edge node.
+Specific example addresses for each ULN instance are shown in <xref target="tab-ex-gateway-uln"/> which are under the prefix <tt>fdcc:2847:e688::/64</tt> and <tt>fdf7:5450:25c7::/64</tt>.
+        </t>
+        <table align="center" anchor="tab-ex-multihome-uln">
+          <name>ULN Instance Parameters</name>
+          <thead>
+            <tr>
+              <th>Node Number</th>
+              <th>TP Index</th>
+              <th>Parameters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Node A</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0001</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>Node B</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0002</tt>, <tt>fdf7:5450:25c7::0080</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>Node C</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdf7:5450:25c7::0086</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <t>
+This supporting network is shown in <xref target="fig-ex-single-ulntopo"/> for the IP underlayer, illustrating the separate IP interfaces and possible links in that topology layer.
+        </t>
+        <figure anchor="fig-ex-multihome-ulntopo">
+          <name>Supporting IP Network Topology</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+                   +--------+
+       {}------->{}| Node 1 |
++--------+         +--------+
+| Node 2 |
++--------+         +--------+
+       {}------->{}| Node 3 |
+                   +--------+
+]]></artwork>
+        </figure>
+        <t>
+This scenario can be extrapolated to any number of edge nodes operating on any number of disjoint ULNs, either through the same physical link or through any number of separate links.
+        </t>
+      </section>
+      <section anchor="sec-ex-multitech">
+        <name>Multi-Technology Router</name>
+        <t>
+The multi-homed scenario of <xref target="sec-ex-multihome"/>, which can be modeled as multiple ULN addresses associated with the same TP, can be generalized to a scenario where the routing node accesses different neighbors using entirely different ULN technologies.
+        </t>
+        <t>
+In this example, a BP router (Node 2) has connectivity to multiple ULN through multiple TPs, through which it acts as a router for nodes using disjoint underlayer networks and/or link technologies.
+This is shown in <xref target="fig-ex-multitech-bptopo"/> for the BP topology layer, which does not explicitly show the technologies associated with each TP or ULN.
+        </t>
+        <figure anchor="fig-ex-multitech-bptopo">
+          <name>BP Network Topology</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+      +--------+     +--------+     +--------+
+      | Node 1 |     | Node 2 |     | Node 3 |
+      +----+---+     +-+----+-+     +----+---+
+          {0}         {0}  {1}          {0}
+            \         /      \          /
+             '-------'        '--------'
+]]></artwork>
+        </figure>
+        <t>
+Attaching a more detailed address plan onto the example gives <xref target="tab-ex-multitech-uln"/> in which Node 1 and 2 share an ethernet MAC domain with a large MTU size, while Node 2 and 3 share an IPv6 subnet with a lower MTU.
+        </t>
+        <table align="center" anchor="tab-ex-multitech-uln">
+          <name>ULN Instance Parameters</name>
+          <thead>
+            <tr>
+              <th>Node Number</th>
+              <th>TP Index</th>
+              <th>Parameters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>0</td>
+              <td>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-15</tt></t>
+                <t>Link MTU: 9000</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">2</td>
+              <td>0</td>
+              <td>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-DC</tt></t>
+                <t>Link MTU: 9000</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0002</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0003</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <t>
+This scenario, in which a router reaches different neighbors through different protocol stacks while BP provides a common end-to-end layer, is typical of architectures considered by CCSDS.
+        </t>
+      </section>
+      <section anchor="sec-ex-multipath">
+        <name>Multi-Path Reachability</name>
+        <t>
+Another necessary topology complexity that needs to be handled is the case of multi-path reachability between neighbors.
+This might represent multiple physical links that operate in different radio frequency (RF) bands, use different physical technology (<em>e.g.</em>, RF and optical), or links which operate at different time schedules (<em>e.g.</em>, one link is for a time interval of near proximity while the other is for times of longer-distances).
+        </t>
+        <t>
+In this example, a BP router (Node 2) has connectivity to one of its edge nodes (node 3) through multiple technologies with distinct TP parameters.
+This is shown in <xref target="fig-ex-multipath-bptopo"/> for the BP topology layer, which does not explicitly show the technologies associated with each TP or ULN.
+        </t>
+        <figure anchor="fig-ex-multipath-bptopo">
+          <name>BP Network Topology</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+                              .-----.
+                             /       \
+                           {2}       {1}
+      +--------+     +------+-+     +-+------+
+      | Node 1 |     | Node 2 |     | Node 3 |
+      +----+---+     +-+----+-+     +-+------+
+          {0}         {0}  {1}       {0}
+            \         /      \       /
+             '-------'        '-----'
+]]></artwork>
+        </figure>
+        <t>
+Attaching a more detailed address plan onto the example gives <xref target="tab-ex-multipath-uln"/> in which Node 1 and 2 share an ethernet domain with a large MTU size, while Node 2 and 3 share two possible AOS-SDLP links with distinct VCIDs (and significantly different MTU size due to, for example, different channel coding).
+        </t>
+        <table align="center" anchor="tab-ex-multipath-uln">
+          <name>ULN Instance Parameters</name>
+          <thead>
+            <tr>
+              <th>Node Number</th>
+              <th>TP Index</th>
+              <th>Parameters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>0</td>
+              <td>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-15</tt></t>
+                <t>Link MTU: 9000</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="3">2</td>
+              <td>0</td>
+              <td>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-DC</tt></t>
+                <t>Link MTU: 9000</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>CCSDS GSCID: AOS (1), TBD2</t>
+                <t>VCID List: 61</t>
+                <t>Link MTU: 2048</t>
+              </td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>
+                <t>CCSDS GSCID: AOS (1), TBD2</t>
+                <t>VCID List: 62</t>
+                <t>Link MTU: 256</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">3</td>
+              <td>0</td>
+              <td>
+                <t>CCSDS GSCID: AOS (1), TBD3</t>
+                <t>VCID List: 61</t>
+                <t>Link MTU: 2048</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>CCSDS GSCID: AOS (1), TBD3</t>
+                <t>VCID List: 62</t>
+                <t>Link MTU: 256</t>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <t>
+This scenario of a router reaching neighbors through multiple protocol stacks, or through equivalent stacks with distinct parameters, is an expected situation.
+This is because nodes are likely to contain multiple terminals (or multiple channels accessed via a single terminal) with support for different modulation and coding characteristics (and thus different data rates, MTU sizes, <em>etc.</em>) and with different validity schedules.
+        </t>
+      </section>
+      <section anchor="sec-ex-tunnel">
+        <name>Tunneled Link</name>
+        <t>
+This example tunneled scenario, depicted in <xref target="fig-ex-tunnel-bptopo"/>, involves two logical sets of TPs and links: one set represents a direct node-to-node forwarding plane between a chain of underlay peers (shown with TP index 0 and 1), the other is a tunnel between Node A and Node D which relies on BIBE (shown with TP index 9) to encapsulate its traffic and forward it over non-BIBE CLs.
+        </t>
+        <figure anchor="fig-ex-tunnel-bptopo">
+          <name>BP Network Topology</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+      +--------+     +--------+     +--------+     +--------+
+      | Node A |     | Node B |     | Node C |     | Node D |
+      +--+---+-+     +-+----+-+     +-+----+-+     +-+----+-+
+        {9} {0}       {0}  {1}       {0}  {1}       {0}  {9}
+         |    \       /      \       /      \       /     |
+         |     '-----'        '-----'        '-----'      |
+         '------------------------------------------------'
+]]></artwork>
+        </figure>
+        <t>
+This scenario illustrates how ULN technology can be used not just for heterogeneous links between neighbors, but to capture complex effects of BIBE tunneling.
+        </t>
+      </section>
     </section>
     <section anchor="sec-doc-ack" numbered="false">
       <name>Acknowledgments</name>
