@@ -1612,6 +1612,30 @@ ccsds-gscid = [
 ]]></sourcecode>
           </figure>
         </section>
+        <section anchor="sec-msg-uln-bp">
+          <name>BP-Related ULN Parameters</name>
+          <t>
+The Bundle-in-Bundle Encapsulation (BIBE) protocol acts as both a BP CL type as well as a registered BP endpoint application.
+This section contains ULN parameters for the application side of the BIBE mechanism.
+The BIBE CL type side is defined in <xref target="sec-msg-cl-type-bibe"/>.
+Each BIBE entity registers on a single BP endpoint and all of its PDUs are transmitted and delivered through that endpoint.
+          </t>
+          <dl>
+            <dt anchor="sec-msg-uln-bp-bibe-eid">BIBE EID:</dt>
+            <dd>
+This pair uses key 9 and value type <tt>embed-eid-structure</tt> from <xref section="4" target="I-D.ietf-dtn-eid-pattern"/> representing the singleton EID registered to transport BIBE PDUs.
+            </dd>
+          </dl>
+          <figure anchor="fig-msg-uln-bp">
+            <name>BP Termination Point Parameters CDDL</name>
+            <sourcecode type="cddl"><![CDATA[
+; BIBE EID
+$$uln-grp //= (
+    9: embed-eid-structure
+)
+]]></sourcecode>
+          </figure>
+        </section>
       </section>
       <section anchor="sec-msg-cl">
         <name>Convergence Layer (CL) Advertisement</name>
@@ -1891,7 +1915,7 @@ Each CL Type needs to define if, when, and how it can use any of the common para
         <section anchor="sec-msg-cl-type-tcpclv4">
           <name>TCPCLv4</name>
           <t>
-This CL type specifically refers to the TCP Convergence Layer (TCPCL) version 4 <xref target="RFC9174"/>.
+This CL type specifically refers to the TCP Convergence Layer (TCPCL) version 4 <xref target="RFC9174"/> which has a protocol stack as shown in <xref target="fig-msg-cl-type-tcpclv4"/>.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 1.
           </t>
           <figure anchor="fig-msg-cl-type-tcpclv4">
@@ -1911,7 +1935,10 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 1.
 ]]></artwork>
           </figure>
           <t>
-This CL type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
+This CL type relies on the <xref target="sec-msg-uln-ip">IP-related ULN parameters</xref> of its parent Termination Point for some aspects of its operation.
+          </t>
+          <t>
+This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
             <dt>IP Bind List:</dt>
@@ -1983,7 +2010,7 @@ tcpcl-ext-type = 0 .. 0xFFFF
         <section anchor="sec-msg-cl-type-udpclv2">
           <name>UDPCLv2</name>
           <t>
-This CL type specifically refers to the UDPCL Version 2 of <xref target="I-D.ietf-dtn-udpcl"/>.
+This CL type specifically refers to the UDPCL Version 2 of <xref target="I-D.ietf-dtn-udpcl"/> which has a protocol stack as shown in <xref target="fig-msg-cl-type-udpclv2"/>.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 2.
           </t>
           <figure anchor="fig-msg-cl-type-udpclv2">
@@ -2003,13 +2030,21 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 2.
 ]]></artwork>
           </figure>
           <t>
-This CL type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
+This CL type relies on the <xref target="sec-msg-uln-ip">IP-related ULN parameters</xref> of its parent Termination Point for some aspects of its operation.
+          </t>
+          <t>
+This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
             <dt>IP Bind List:</dt>
             <dd>
 When present, this indicates the specific address(es) on which the entity is listening.
 If the IP Bind List parameter is absent, the entity is treated as listening on all addresses of the IP Address List and all resolved names of the DNS Name List from the parent Termination Point.
+            </dd>
+            <dt>IP Multicast List:</dt>
+            <dd>
+This indicates which multicast destinations for which the entity is listening.
+If the IP Multicast List parameter is absent, the entity is treated as not listening for multicast destinations.
             </dd>
             <dt>Bind Port Number:</dt>
             <dd>
@@ -2055,7 +2090,7 @@ $$cl-udpclv2-grp //= (
           <name>LTPCL Over UDP or EPP</name>
           <t>
 The CL types defined in this section are variations of using the Licklider Transport Protocol (LTP) <xref target="RFC5326"/> to transport as a convergence layer protocol.
-Because SAND code points are fully specified, the full CL protocol stacks registered by this specification in this section.
+Because SAND code points are fully specified, full CL protocol stacks are registered as CL types in this section as shown in <xref target="fig-msg-cl-type-ltpcl"/>.
           </t>
           <figure anchor="fig-msg-cl-type-ltpcl">
             <name>LTPCL protocol stacks</name>
@@ -2101,7 +2136,7 @@ For interoperability reasons, this mechanism is limited to a single BP PDU in ea
           <t>
 The use of UDP as an as an LTP segment transport is defined in <xref section="3.3" target="RFC7122"/>.
 The combination of BP over LTP over UDP <bcp14>SHALL</bcp14> be identified by code point 3.
-This LTP/UDP type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
+This LTP/UDP type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
             <dt>IP Bind List:</dt>
@@ -2122,7 +2157,7 @@ The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the 
           <t>
 The use of CCSDS EPP as an LTP segment transport, using EPP Protocol Identifier code point 1, is defined in Appendix&nbsp;B2 of <xref target="CCSDS-LTP"/>.
 The combination of BP over LTP over EPP over AOS-SDLP <bcp14>SHALL</bcp14> be identified by code point 7.
-This LTP/EPP/AOS type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
+This LTP/EPP/AOS type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
             <dt>VCID List:</dt>
@@ -2136,7 +2171,7 @@ The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the 
           </dl>
           <t>
 The combination of BP over LTP over EPP over USLP <bcp14>SHALL</bcp14> be identified by code point 8.
-This LTP/EPP/USLP type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
+This LTP/EPP/USLP type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
             <dt>SCID Source-or-Destination:</dt>
@@ -2207,7 +2242,7 @@ $$cl-ltp-grp //= (
         <section anchor="sec-msg-cl-type-btpuoe">
           <name>BTPU over Ethernet</name>
           <t>
-This CL type specifically refers to the transport of BTPU PDUs <xref target="I-D.ietf-dtn-btpu"/> in Ethernet frames <xref target="I-D.ek-dtn-ethernet"/>.
+This CL type specifically refers to the transport of BTPU PDUs <xref target="I-D.ietf-dtn-btpu"/> in Ethernet frames <xref target="I-D.ek-dtn-ethernet"/> which has a protocol stack as shown in <xref target="fig-msg-cl-type-btpuoe"/>.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 4.
           </t>
           <figure anchor="fig-msg-cl-type-btpuoe">
@@ -2231,9 +2266,24 @@ When this CL type is present, its parent TP instance <bcp14>SHALL</bcp14> contai
 The parent TP instance <bcp14>MAY</bcp14> contain a MAC VLAN ID parameter to indicate that the frames associated with this binding use a VLAN tag.
           </t>
           <t>
-This CL type does not make use of any of the <xref target="sec-msg-cl-ip">IP-related parameters</xref> or the Transport Security Required parameter.
-The Roles parameter <bcp14>SHALL</bcp14> indicate whether the BTPU entity on the node can function as transfer sender (flag "sender"), transfer receiver (flag "receiver"), or both.
+This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
+          <dl>
+            <dt>MAC Bind List:</dt>
+            <dd>
+When present, this indicates the specific address(es) on which the entity is listening.
+If the MAC Bind List parameter is absent, the entity is treated as listening on all addresses of the MAC Address List from the parent Termination Point.
+            </dd>
+            <dt>MAC Multicast List:</dt>
+            <dd>
+This indicates which multicast destinations for which the entity is listening.
+If the MAC Multicast List parameter is absent, the entity is treated as not listening for multicast destinations.
+            </dd>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the BTPU entity on the node can function as session initiator (flag "initiator"), passive listener (flag "responder"), or both and whether the BTPU entity is willing to send transfers (flag "sender"), receive transfers (flag "receiver"), or both.
+            </dd>
+          </dl>
           <t>
 The CL-specific parameters are listed below and correspond with the CDDL of <xref target="fig-cl-btpuoe"/>.
 These are also registered as type-specific parameters in <xref target="tab-iana-cl-param-types"/>.
@@ -2291,7 +2341,7 @@ Because CL Type code points are fully specified, the full CL protocol stacks reg
           </t>
           <t>
 The EPPCL using EPP over AOS-SDLP <bcp14>SHALL</bcp14> be identified by code point 5.
-This CL type use the following common parameters from <xref target="tab-iana-cl-param"/>.
+This CL type use the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
             <dt>VCID List:</dt>
@@ -2305,7 +2355,7 @@ The Roles parameter <bcp14>SHALL</bcp14> indicate whether the EPP entity on the 
           </dl>
           <t>
 The EPPCL using EPP over USLP <bcp14>SHALL</bcp14> be identified by code point 6.
-This CL type use the following common parameters from <xref target="tab-iana-cl-param"/>.
+This CL type use the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
             <dt>SCID Source-or-Destination:</dt>
@@ -2330,9 +2380,9 @@ These CL types do not make use of any of the <xref target="sec-msg-cl-ip">IP-rel
 Any additional data-link-related parameters or security indications are exchanged outside of BP SAND.
           </t>
           <t>
-This document specifies no CL-specific parameters, which corresponds with the CDDL of <xref target="fig-cl-epp"/>.
+This document specifies no CL-specific parameters, which corresponds with the CDDL of <xref target="fig-cl-type-epp"/>.
           </t>
-          <figure anchor="fig-cl-epp">
+          <figure anchor="fig-cl-type-epp">
             <name>EPPCL Parameters CDDL</name>
             <sourcecode type="cddl"><![CDATA[
 $cl-recv /= {
@@ -2345,7 +2395,7 @@ $cl-recv /= {
         <section anchor="sec-msg-cl-type-bibe">
           <name>BIBE</name>
           <t>
-This CL type specifically refers to the transport of Bundle-in-Bundle Encapsulation (BIBE) PDUs <xref target="I-D.ietf-dtn-bibe"/> in BPv7 as an ADU.
+This CL type specifically refers to the transport of Bundle-in-Bundle Encapsulation (BIBE) PDUs <xref target="I-D.ietf-dtn-bibe"/> in BPv7 as an ADU, which has a protocol stack as shown in <xref target="fig-msg-cl-type-bibe"/>.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 9.
           </t>
           <figure anchor="fig-msg-cl-type-bibe">
@@ -2361,7 +2411,10 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 9.
 ]]></artwork>
           </figure>
           <t>
-This CL type uses the following common parameters from <xref target="tab-iana-cl-param"/>.
+This CL type relies on the <xref target="sec-msg-uln-bp-bibe-eid">BIBE EID ULN parameter</xref> to indicate which BP endpoint the BIBE is registered on for its PDU transport.
+          </t>
+          <t>
+This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
             <dt>Roles:</dt>
@@ -2370,16 +2423,8 @@ The Roles parameter <bcp14>SHALL</bcp14> indicate whether the BIBE entity on the
             </dd>
           </dl>
           <t>
-The CL-specific parameters are listed below and correspond with the CDDL of <xref target="fig-cl-type-bibe"/>.
-These are also registered as type-specific parameters in <xref target="tab-iana-cl-param-types"/>.
+This document specifies no CL-specific parameters, which corresponds with the CDDL of <xref target="fig-cl-type-bibe"/>.
           </t>
-          <dl>
-            <dt>BIBE EID:</dt>
-            <dd>
-This pair uses key -1 and value type <tt>embed-eid-structure</tt> from <xref section="4" target="I-D.ietf-dtn-eid-pattern"/> representing the registered EID to reach the BIBE entity on the neighbor node.
-This parameter <bcp14>SHALL</bcp14> be present for all BIBE instances.
-            </dd>
-          </dl>
           <figure anchor="fig-cl-type-bibe">
             <name>BIBE Parameters CDDL</name>
             <sourcecode type="cddl"><![CDATA[
@@ -2388,10 +2433,6 @@ $cl-recv /= {
     * $$cl-bibe-grp
 }
 
-; BIBE EID
-$$cl-bibe-grp //= (
-    -1: embed-eid-structure,
-)
 ]]></sourcecode>
           </figure>
         </section>
@@ -3354,7 +3395,12 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
               <td><xref target="sec-msg-uln-ip"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>9 to 32511</td>
+              <td>9</td>
+              <td>BIBE EID</td>
+              <td><xref target="sec-msg-uln-bp"/> of [This specification]</td>
+            </tr>
+            <tr>
+              <td>10 to 32511</td>
               <td>unassigned</td>
               <td></td>
             </tr>
