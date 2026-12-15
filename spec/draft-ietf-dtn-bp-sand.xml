@@ -4702,7 +4702,7 @@ The end goal of this type of network is to provide data services between Earth e
         </figure>
         <t>
 All of the Earth-side nodes have IPv6 global addresses with highly-available low-latency links, with the relay routers operating over SDLP links with scheduled reachability, and the far edge nodes connected with Ethernet-like local links.
-Specific example addresses for each direct ULN instance are shown in <xref target="tab-ex-tunnel-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt> and <tt>fdf7:5450:25c7::/64</tt> on the Earth segment, use AOS-SDLP across the space segment, and arbitrary Ethernet MACs for the landed segment.
+Specific example addresses for each direct ULN instance are shown in <xref target="tab-ex-tunnel-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt> and <tt>198.51.100.0/24</tt> for the user network and <tt>fdf7:5450:25c7::/64</tt> for the transit network in the Earth segment, use AOS-SDLP across the space segment, and arbitrary Ethernet MACs for the landed segment.
         </t>
         <table align="center" anchor="tab-ex-fullscen-uln">
           <name>ULN Instance Parameters</name>
@@ -4718,7 +4718,7 @@ Specific example addresses for each direct ULN instance are shown in <xref targe
               <td rowspan="1">11</td>
               <td>0</td>
               <td>
-                <t>IP Address List: <tt>fdcc:2847:e688::000b</tt></t>
+                <t>IP Address List: <tt>fdcc:2847:e688::000b</tt>, <tt>198.51.100.11</tt></t>
                 <t>Link MTU: 1500</t>
               </td>
             </tr>
@@ -4726,7 +4726,8 @@ Specific example addresses for each direct ULN instance are shown in <xref targe
               <td rowspan="2">21</td>
               <td>0</td>
               <td>
-                <t>IP Address List: <tt>fdcc:2847:e688::0015</tt></t>
+                <t>DNS Name List: rtr21.nsn.example.com</t>
+                <t>IP Address List: <tt>fdcc:2847:e688::0015</tt>, <tt>198.51.100.21</tt></t>
                 <t>Link MTU: 1500</t>
               </td>
             </tr>
