@@ -107,7 +107,7 @@ Plane   | |  BP Agent |<=======>|  BP Agent | |
 ]]></artwork>
       </figure>
       <t>
-Within each node, a SAND entity communicates with its BP Agent through the data plane used for PDU transport and in the control plane both to receive node state and event data and to send discovery state and event data.
+Within each node, a SAND entity communicates with its BP Agent through the data plane used for PDU transport and in a local control plane both to receive node state and event data and to send discovery state and event data.
 This is depicted in <xref target="fig-entity-flows"/> for a single node.
       </t>
       <figure anchor="fig-entity-flows">
@@ -1581,7 +1581,7 @@ mac-vlan-id = 0 .. 0xFFF
 ]]></sourcecode>
           </figure>
         </section>
-        <section anchor="sec-msg-uln-ccsds">
+        <section anchor="sec-msg-uln-sdlp">
           <name>SDLP-Related ULN Parameters</name>
           <t>
 Unlike IP-related ULN termination points (see <xref target="sec-msg-uln-ip"/>), a termination point which represents access to a CCSDS data link does not necessarily need to advertise its own identity in order to communicate over the data link.
@@ -1590,16 +1590,16 @@ Each version of SDLP uses a unique, version-qualified SCID to identify either th
           <dl>
             <dt>CCSDS GSCID:</dt>
             <dd>
-This pair uses key 6 and value type <tt>ccsds-scid</tt> indicating the Transfer Frame Version Number and Spacecraft Identifier (SCID) number of the advertising node in the CCSDS ecosystem.
+This pair uses key 6 and value type <tt>ccsds-gscid</tt> indicating the Transfer Frame Version Number and Spacecraft Identifier (SCID) number of the advertising node in the CCSDS ecosystem.
 Together these two numbers compose the derived Global SCID (GSCID), but they are represented in SAND as separate values.
-The registry of qualified SCID is maintained by SANA <xref target="SANA-SCID"/>.
-If this parameter is absent then other means of determining an associated SCID are needed, or when the advertising node only uses the data frame SCID as the source entity.
+The registry of SCID numbers is maintained by SANA <xref target="SANA-SCID"/>.
+If this parameter is absent then other means of determining an associated GSCID are needed, or when the advertising node only uses the data frame GSCID as the source entity.
             </dd>
           </dl>
-          <figure anchor="fig-msg-uln-ccsds">
-            <name>CCSDS Termination Point Parameters CDDL</name>
+          <figure anchor="fig-msg-uln-sdlp">
+            <name>SDLP Termination Point Parameters CDDL</name>
             <sourcecode type="cddl"><![CDATA[
-; Global Spacecraft Identifier
+; CCSDS GSCID
 $$uln-grp //= (
     6: ccsds-gscid
 )
@@ -1820,7 +1820,7 @@ One possible algorithm to handle multiple network addresses for the same service
           <t>
 The following are CL parameters common to CCSDS data links as part of fully specified CL types.
 A parameter being present in this section does not imply that it is relevant to all CL types; each CL type defines the parameters which are applicable to it.
-These parameters are in addition to ULN TP information defined in <xref target="sec-msg-uln-ccsds"/> to construct global identifiers in the data plane.
+These parameters are in addition to ULN TP information defined in <xref target="sec-msg-uln-sdlp"/> to construct global identifiers in the data plane.
           </t>
           <t>
 Within this document, the term "AOS-SDLP" is used to mean the Virtual Channel Packet (VCP) service of the Advanced Orbiting Systems SDLP (AOS-SDLP) <xref target="CCSDS-AOS"/>.
@@ -1841,6 +1841,7 @@ This pair uses key 10 and value type <tt>uint</tt> containing an enumerated valu
               </dl>
               <t>
 If this parameter is absent for a CL type which uses an SCID, the CL instance <bcp14>SHALL</bcp14> be treated as if it will accept packets with DESTINATION mode.
+<cref>Is there a good CCSDS reference for which mode is more "default" in operations? The SOURCE mode seems to be more related to broadcast messaging.</cref>
               </t>
             </dd>
             <dt>VCID List:</dt>
@@ -2059,17 +2060,19 @@ Because SAND code points are fully specified, the full CL protocol stacks regist
           <figure anchor="fig-msg-cl-type-ltpcl">
             <name>LTPCL protocol stacks</name>
             <artwork align="center" type="ascii-art"><![CDATA[
-+-------------------------------+
-|              BPv7             |
-+-------------------------------+
-|             LTPCL             |
-+-------------------------------+
-|              LTP              |
-+-------------+-----------------+
-|    UDP      |       EPP       |
-+------+------+----------+------+
-| IPv4 | IPv6 | AOS-SDLP | USLP |
-+------+------+----------+------+
++-------------------------------------+
+|                 BPv7                |
++-------------------------------------+
+|                LTPCL                |
++-------------------------------------+
+|                 LTP                 |
++-------------+-----------------------+
+|    UDP      |       EPP             |
++------+------+----------+------------+
+|      |      |   VCP    | MAPP | VCP |
+| IPv4 | IPv6 |~~~~~~~~~~|~~~~~~~~~~~~|
+|      |      | AOS-SDLP |    USLP    |
++------+------+----------+------------+
 ]]></artwork>
           </figure>
           <t>
@@ -2272,13 +2275,15 @@ The EPP uses have no other options, encoded parameters, or aggregations, so the 
           <figure anchor="fig-msg-cl-type-eppcl">
             <name>EPPCL protocol stacks</name>
             <artwork align="center" type="ascii-art"><![CDATA[
-+-----------------+
-|       BPv7      |
-+-----------------+
-|       EPP       |
-+----------+------+
-| AOS-SDLP | USLP |
-+----------+------+
++------------------------+
+|          BPv7          |
++------------------------+
+|          EPP           |
++-----------+------------+
+|    VCP    | MAPP | VCP |
+|~~~~~~~~~~~|~~~~~~~~~~~~|
+|  AOS-SDLP |    USLP    |
++-----------+------------+
 ]]></artwork>
           </figure>
           <t>
@@ -3335,8 +3340,8 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             </tr>
             <tr>
               <td>6</td>
-              <td>CCSDS Spacecraft Identifier</td>
-              <td><xref target="sec-msg-uln-ccsds"/> of [This specification]</td>
+              <td>CCSDS GSCID</td>
+              <td><xref target="sec-msg-uln-sdlp"/> of [This specification]</td>
             </tr>
             <tr>
               <td>7</td>
@@ -4075,6 +4080,16 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
       </references>
       <references>
         <name>Informative References</name>
+        <reference anchor="CCSDS-SSI" target="https://ccsds.org/publications/greenbooks/entry/3165/">
+          <front>
+            <title>Solar System Internetwork (SSI) Architecture</title>
+            <seriesInfo name="CCSDS" value="730.1-G-1"/>
+            <author>
+              <organization>Consultative Committee for Space Data Systems</organization>
+            </author>
+            <date month="July" year="2014"/>
+          </front>
+        </reference>
         <reference anchor="CCSDS-SDLP" target="https://ccsds.org/publications/greenbooks/entry/3272/">
           <front>
             <title>Space Data Link Protocols—Summary of Concept and Rationale</title>
@@ -4537,7 +4552,7 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
             <tr>
               <td>1</td>
               <td>
-                <t>CCSDS GSCID: AOS (1), TBD2</t>
+                <t>CCSDS GSCID: AOS (2), TBD2</t>
                 <t>VCID List: 61</t>
                 <t>Link MTU: 2048</t>
               </td>
@@ -4545,7 +4560,7 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
             <tr>
               <td>2</td>
               <td>
-                <t>CCSDS GSCID: AOS (1), TBD2</t>
+                <t>CCSDS GSCID: AOS (2), TBD2</t>
                 <t>VCID List: 62</t>
                 <t>Link MTU: 256</t>
               </td>
@@ -4554,7 +4569,7 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
               <td rowspan="2">3</td>
               <td>0</td>
               <td>
-                <t>CCSDS GSCID: AOS (1), TBD3</t>
+                <t>CCSDS GSCID: AOS (2), TBD3</t>
                 <t>VCID List: 61</t>
                 <t>Link MTU: 2048</t>
               </td>
@@ -4562,7 +4577,7 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
             <tr>
               <td>1</td>
               <td>
-                <t>CCSDS GSCID: AOS (1), TBD3</t>
+                <t>CCSDS GSCID: AOS (2), TBD3</t>
                 <t>VCID List: 62</t>
                 <t>Link MTU: 256</t>
               </td>
@@ -4582,17 +4597,227 @@ This example tunneled scenario, depicted in <xref target="fig-ex-tunnel-bptopo"/
         <figure anchor="fig-ex-tunnel-bptopo">
           <name>BP Network Topology</name>
           <artwork align="center" type="ascii-art"><![CDATA[
-      +--------+     +--------+     +--------+     +--------+
-      | Node A |     | Node B |     | Node C |     | Node D |
-      +--+---+-+     +-+----+-+     +-+----+-+     +-+----+-+
-        {9} {0}       {0}  {1}       {0}  {1}       {0}  {9}
-         |    \       /      \       /      \       /     |
-         |     '-----'        '-----'        '-----'      |
-         '------------------------------------------------'
+      +--------+     +--------+     +--------+
+      | Node 1 |     | Node 2 |     | Node 3 |
+      +--+---+-+     +-+----+-+     +-+----+-+
+        {9} {0}       {0}  {1}       {0}  {9}
+         |    \       /      \       /     |
+         |     '-----'        '-----'      |
+        -------------------------------------
+       |          Logical BIBE ULN           |
+        -------------------------------------
 ]]></artwork>
         </figure>
         <t>
-This scenario illustrates how ULN technology can be used not just for heterogeneous links between neighbors, but to capture complex effects of BIBE tunneling.
+The router and the edge nodes all have IPv6 link-local and/or global addresses, and are reachable at the IP underlayer as long as they are in the same prefix and each node has proper IP routing configuration when links are up.
+Specific example addresses for each direct ULN instance are shown in <xref target="tab-ex-tunnel-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt> and <tt>fdf7:5450:25c7::/64</tt> respectively.
+        </t>
+        <table align="center" anchor="tab-ex-tunnel-uln">
+          <name>ULN Instance Parameters</name>
+          <thead>
+            <tr>
+              <th>Node Number</th>
+              <th>TP Index</th>
+              <th>Parameters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="2">1</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0001</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td>
+                <t>BIBE EID: <tt>ipn:977000.1.<cref>TBA-BIBE</cref></tt></t>
+                <t>Link MTU: 10000000</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">2</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0002</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>IP Address List: <tt>fdf7:5450:25c7::0002</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">3</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdf7:5450:25c7::0003</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td>
+                <t>BIBE EID: <tt>ipn:977000.3.<cref>TBA-BIBE</cref></tt></t>
+                <t>Link MTU: 10000000</t>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <t>
+This scenario illustrates how ULN technology can be used not just for heterogeneous links between neighbors, but to capture complex effects of BIBE tunneling including BIBE MTU.
+        </t>
+      </section>
+      <section anchor="sec-ex-fullscen">
+        <name>Full Example Scenario</name>
+        <t>
+This example is a more realistic scenario modeled after one of the CCSDS end-to-end relay scenarios from Section&nbsp;4.1.4 of <xref target="CCSDS-SSI"/>, including multiple Earth stations and multiple relay routers.
+This is depicted in <xref target="fig-ex-fullscen-bptopo"/>, and starts on the left side with an Earth user node 11, followed by a ground access gateway node 21, two symmetric Earth station nodes 31 and 32, two orbiting relay nodes 41 and 42, a far side landed router node 51, and the far side end node 61.
+The end goal of this type of network is to provide data services between Earth edge node 11 (<em>e.g.</em>, a science data user) and far side edge node 61 (<em>e.g.</em>, a science data sensor), with all other nodes acting as an inter-networking service provider.
+        </t>
+        <figure anchor="fig-ex-fullscen-bptopo">
+          <name>BP Network Topology</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+                Earth segment : Space segment : Landed segment
+                              :               :
++--------+                    :               :    +--------+
+| Node 11|                    :               :    | Node 61|
++-----+--+        +--------+  :  +--------+   :    +--+-----+
+     {0}          | Node 31|     | Node 41|          {0}      
+      |           +-+----+-+     +-+----+-+           |       
+     {0}        .--{0}  {1}-.---.-{0}  {1}--.        {0}      
+   +--+-----+  /             \ /             \  +-----+--+    
+   | Node 21+{1}              X              {1}+ Node 51|    
+   +--------+  \             / \             /  +--------+    
+                '--{0}  {1}-'---'-{0}  {1}--'                 
+                  +-+----+-+     +-+----+-+                   
+                  | Node 32|     | Node 42|                   
+                  +--------+     +--------+                   
+]]></artwork>
+        </figure>
+        <t>
+All of the Earth-side nodes have IPv6 global addresses with highly-available low-latency links, with the relay routers operating over SDLP links with scheduled reachability, and the far edge nodes connected with Ethernet-like local links.
+Specific example addresses for each direct ULN instance are shown in <xref target="tab-ex-tunnel-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt> and <tt>fdf7:5450:25c7::/64</tt> on the Earth segment, use AOS-SDLP across the space segment, and arbitrary Ethernet MACs for the landed segment.
+        </t>
+        <table align="center" anchor="tab-ex-fullscen-uln">
+          <name>ULN Instance Parameters</name>
+          <thead>
+            <tr>
+              <th>Node Number</th>
+              <th>TP Index</th>
+              <th>Parameters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="1">11</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::000b</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">21</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdcc:2847:e688::0015</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>IP Address List: <tt>fdf7:5450:25c7::0015</tt></t>
+                <t>Link MTU: 9000</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">31</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdf7:5450:25c7::001f</tt></t>
+                <t>Link MTU: 9000</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>AOS-SDLP TBD</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">32</td>
+              <td>0</td>
+              <td>
+                <t>IP Address List: <tt>fdf7:5450:25c7::0020</tt></t>
+                <t>Link MTU: 9000</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>AOS-SDLP TBD</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">41</td>
+              <td>0</td>
+              <td>
+                <t>AOS-SDLP TBD</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>AOS-SDLP TBD</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">42</td>
+              <td>0</td>
+              <td>
+                <t>AOS-SDLP TBD</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>AOS-SDLP TBD</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="2">51</td>
+              <td>0</td>
+              <td>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-33</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>
+                <t>AOS-SDLP TBD</t>
+              </td>
+            </tr>
+            <tr>
+              <td rowspan="1">61</td>
+              <td>0</td>
+              <td>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-3D</tt></t>
+                <t>Link MTU: 1500</t>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <t>
+This scenario illustrates a more realistic and full example containing both highly-available, unchallenged segments as well as challenged segments.
+It also shows a case where different IP ULNs can be operated with varying characteristics (<em>e.g.</em>, MTU size) without issue as long as each node is properly configured.
         </t>
       </section>
     </section>
