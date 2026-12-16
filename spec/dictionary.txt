@@ -66,6 +66,7 @@ DHCP
 DLEP
 dns
 DNS
+downlink
 DTLS
 dtn
 DTN
@@ -206,6 +207,7 @@ unhandled
 unicast
 untagged
 Untrusted
+uplink
 URI
 USLP
 UTF
