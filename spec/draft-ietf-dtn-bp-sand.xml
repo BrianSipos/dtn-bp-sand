@@ -1093,7 +1093,7 @@ Ignoring a superseded message <bcp14>SHALL NOT</bcp14> be considered a failure o
         </t>
       </section>
       <section anchor="sec-transport-cls">
-        <name>Default Convergence Layers</name>
+        <name>Zero-Configuration Convergence Layers</name>
         <t>
 Part of the ability of the SAND to be a <em>discovery</em> protocol is the need for initial authenticated messaging without any pre-configuration of any participating node.
 This is accomplished by using one or all of the following as needed on each ULN termination point:
@@ -1893,7 +1893,7 @@ Duplication between underlayer DNS name or address and CL instance values <bcp14
           </t>
           <t>
 If multiple values are present in IP Address List for a CL it is an implementation matter to choose which one to attempt first, and whether multiple attempts are made sequentially or simultaneously.
-One possible algorithm to handle multiple network addresses for the same service is Happy Eyeballs <xref target="RFC8305"/>, but details are likely to be CL-type-specific.
+This is discussed in <xref target="sec-ops-ulnprefs"/> in more detail.
           </t>
         </section>
         <section>
@@ -2947,6 +2947,30 @@ This does not mean that the addresses need to be probed, just when one or more o
 Care must be taken in this situation because a routing check failing at the time of reception does not mean that the routing check will not succeed at some later time due to subsequent changes to the discovering node's routing configuration.
         </t>
       </section>
+      <section anchor="sec-ops-clprefs">
+        <name>Choosing Between CL Instances</name>
+        <t>
+When a CL Advertisement contains multiple CL instances, it is an implementation matter on the discovering node to determine how the instances influence its data plane configuration.
+A first step to narrow down CL instances is culling, as described in <xref target="sec-ops-culling"/>.
+After culling based on CL type or ULN addressing, there might still be multiple usable CL instances.
+At that point, it is local policy on the discovering node to prefer one CL type or instance over another.
+This policy might be based on preferring more resilient CL types (<em>e.g.</em>, one with an acknowledged transport  such as TCPCL) or those operating over specific ULN instances.
+        </t>
+      </section>
+      <section anchor="sec-ops-ulnprefs">
+        <name>Choosing Among ULN Addresses</name>
+        <t>
+When a CL instance binds to multiple ULN addresses, or operates under a ULN TP which is associated with multiple addresses, it is an implementation matter on the discovering node to determine which address to use for its data plane configuration.
+        </t>
+        <t>
+One possible algorithm to handle multiple IP addresses for the same service is Happy Eyeballs <xref target="RFC8305"/>, which concurrently probes transport-layer reachability across multiple candidate addresses.
+This technique could be applied by the SAND entity, outside of the CL entity and preceding any configuration into that CL entity.
+        </t>
+        <t>
+Any more details are likely to be CL-type-specific and might be overridden by requirements of the CL specification.
+It is also possible that the configuration of a CL entity would take a DNS name or multiple addresses directly and use its own reachability algorithm internally.
+        </t>
+      </section>
       <section anchor="sec-ops-clparams">
         <name>Correlating CL Instances with SAND Bundles</name>
         <t>
@@ -3454,7 +3478,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             </tr>
             <tr>
               <td>6</td>
-              <td>Role</td>
+              <td>Roles</td>
               <td><xref target="sec-msg-cl-general"/> of [This specification]</td>
             </tr>
             <tr>
@@ -4143,6 +4167,7 @@ This section contains several simple scenarios which show how the various capabi
       <t>
 These examples illustrate that while SAND shares many concepts with MANET NHDP <xref target="RFC6130"/>, the fact that BP naming (and numbering) is associated with each node while IP numbering is associated with each interface changes the nuance of how information is managed, exchanged, and synthesized.
 Some examples also illustrate the subtleties of CCSDS SDLP numbering as an underlayer technology.
+All of the examples depict the true state of the network and its underlayers as sensed and configured on each node, which can be different than what is expressed in SAND messaging from that node (<em>e.g.</em>, because of filtering).
       </t>
       <t>
 All example nodes are numbered under the example IPN allocator 977000 reserved by IANA <xref target="RFC9758"/>.
@@ -4170,7 +4195,7 @@ When there is traffic between the edge nodes and the links are not up simultaneo
 ]]></artwork>
         </figure>
         <t>
-The router and the edge nodes all have IPv6 link-local and/or global addresses, and are reachable at the IP underlayer as long as they are in the same prefix and each node has proper IP routing configuration when links are up.
+The router and the edge nodes all have IPv6 link-local and routeable addresses, and are reachable at the IP underlayer as long as they are in the same prefix and each node has proper IP routing configuration when links are up.
 Specific example addresses for each ULN instance are shown in <xref target="tab-ex-single-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt>.
         </t>
         <table align="center" anchor="tab-ex-single-uln">
@@ -4187,7 +4212,8 @@ Specific example addresses for each ULN instance are shown in <xref target="tab-
               <td>1</td>
               <td>0</td>
               <td>
-                <t>IP Address List: <tt>fdcc:2847:e688::0001</tt></t>
+                <t>IP Address List: <tt>fdcc:2847:e688::0001</tt>, <tt>fe80::200:5eff:fe00:5301%0</tt></t>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-01</tt></t>
                 <t>Link MTU: 1500</t>
               </td>
             </tr>
@@ -4195,7 +4221,8 @@ Specific example addresses for each ULN instance are shown in <xref target="tab-
               <td>2</td>
               <td>0</td>
               <td>
-                <t>IP Address List: <tt>fdcc:2847:e688::0002</tt></t>
+                <t>IP Address List: <tt>fdcc:2847:e688::0002</tt>, <tt>fe80::200:5eff:fe00:5302%0</tt></t>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-02</tt></t>
                 <t>Link MTU: 1500</t>
               </td>
             </tr>
@@ -4203,7 +4230,8 @@ Specific example addresses for each ULN instance are shown in <xref target="tab-
               <td>3</td>
               <td>0</td>
               <td>
-                <t>IP Address List: <tt>fdcc:2847:e688::0003</tt></t>
+                <t>IP Address List: <tt>fdcc:2847:e688::0003</tt>, <tt>fe80::200:5eff:fe00:5303%0</tt></t>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-03</tt></t>
                 <t>Link MTU: 1500</t>
               </td>
             </tr>
@@ -4289,10 +4317,7 @@ Specific example addresses for each ULN instance are shown in <xref target="tab-
             <tr>
               <td>1</td>
               <td>
-                <t>CCSDS GSCID: USLP (4), TBD2</t>
-                <t>SCID Source-or-Destination: DESTINATION</t>
-                <t>VCID List: 60</t>
-                <t>MAPID List: 1</t>
+                <t>SDLP SAP List: {USLP (4), TBD2, 60, 1}</t>
                 <t>Link MTU: 2048</t>
               </td>
             </tr>
@@ -4346,26 +4371,29 @@ Specific example addresses for each ULN instance are shown in <xref target="tab-
           </thead>
           <tbody>
             <tr>
-              <td>Node A</td>
+              <td>1</td>
               <td>0</td>
               <td>
-                <t>IP Address List: <tt>fdcc:2847:e688::0001</tt></t>
+                <t>IP Address List: <tt>fdcc:2847:e688::0001</tt>, <tt>fe80::200:5eff:fe00:5301%0</tt></t>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-01</tt></t>
                 <t>Link MTU: 1500</t>
               </td>
             </tr>
             <tr>
-              <td>Node B</td>
+              <td>2</td>
               <td>0</td>
               <td>
-                <t>IP Address List: <tt>fdcc:2847:e688::0002</tt>, <tt>fdf7:5450:25c7::0080</tt></t>
+                <t>IP Address List: <tt>fdcc:2847:e688::0002</tt>, <tt>fdf7:5450:25c7::0080</tt>, <tt>fe80::200:5eff:fe00:5302%0</tt></t>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-02</tt></t>
                 <t>Link MTU: 1500</t>
               </td>
             </tr>
             <tr>
-              <td>Node C</td>
+              <td>3</td>
               <td>0</td>
               <td>
-                <t>IP Address List: <tt>fdf7:5450:25c7::0086</tt></t>
+                <t>IP Address List: <tt>fdf7:5450:25c7::0086</tt>, <tt>fe80::200:5eff:fe00:5303%0</tt></t>
+                <t>MAC Address List: <tt>00‑00‑5E‑00‑53-03</tt></t>
                 <t>Link MTU: 1500</t>
               </td>
             </tr>
@@ -4485,7 +4513,7 @@ This is shown in <xref target="fig-ex-multipath-bptopo"/> for the BP topology la
 ]]></artwork>
         </figure>
         <t>
-Attaching a more detailed address plan onto the example gives <xref target="tab-ex-multipath-uln"/> in which Node 1 and 2 share an ethernet domain with a large MTU size, while Node 2 and 3 share two possible AOS-SDLP links with distinct VCIDs (and significantly different MTU size due to, for example, different channel coding).
+Attaching a more detailed address plan onto the example gives <xref target="tab-ex-multipath-uln"/> in which Node 1 and 2 share an ethernet domain with a large MTU size, while Node 2 and 3 share two possible AOS-SDLP links with distinct VCIDs (and significantly different MTU size due to, for example, different channel coding) and node 2 acting as an Earth station by accepting traffic from any SCID.
         </t>
         <table align="center" anchor="tab-ex-multipath-uln">
           <name>ULN Instance Parameters</name>
@@ -4516,16 +4544,14 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
             <tr>
               <td>1</td>
               <td>
-                <t>CCSDS GSCID: AOS (2), TBD2</t>
-                <t>VCID List: 61</t>
+                <t>SDLP SAP List: {AOS (2), null, 61}</t>
                 <t>Link MTU: 2048</t>
               </td>
             </tr>
             <tr>
               <td>2</td>
               <td>
-                <t>CCSDS GSCID: AOS (2), TBD2</t>
-                <t>VCID List: 62</t>
+                <t>SDLP SAP List: {AOS (2), null, 62}</t>
                 <t>Link MTU: 256</t>
               </td>
             </tr>
@@ -4533,16 +4559,14 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
               <td rowspan="2">3</td>
               <td>0</td>
               <td>
-                <t>CCSDS GSCID: AOS (2), TBD3</t>
-                <t>VCID List: 61</t>
+                <t>SDLP SAP List: {AOS (2), TBD3, 61}</t>
                 <t>Link MTU: 2048</t>
               </td>
             </tr>
             <tr>
               <td>1</td>
               <td>
-                <t>CCSDS GSCID: AOS (2), TBD3</t>
-                <t>VCID List: 62</t>
+                <t>SDLP SAP List: {AOS (2), TBD3, 66}</t>
                 <t>Link MTU: 256</t>
               </td>
             </tr>
@@ -4666,7 +4690,7 @@ The end goal of this type of network is to provide data services between Earth e
         </figure>
         <t>
 All of the Earth-side nodes have IPv6 global addresses with highly-available low-latency links, with the relay routers operating over SDLP links with scheduled reachability, and the far edge nodes connected with Ethernet-like local links.
-Specific example addresses for each direct ULN instance are shown in <xref target="tab-ex-tunnel-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt> and <tt>198.51.100.0/24</tt> for the user network and <tt>fdf7:5450:25c7::/64</tt> for the transit network in the Earth segment, use AOS-SDLP across the space segment, and arbitrary Ethernet MACs for the landed segment.
+Specific example addresses for each direct ULN instance are shown in <xref target="tab-ex-tunnel-uln"/> which are allocated under the ULA prefix <tt>fdcc:2847:e688::/64</tt> and <tt>198.51.100.0/24</tt> for the user network and <tt>fdf7:5450:25c7::/64</tt> for the transit network in the Earth segment, use AOS-SDLP across the space segment with VCID 10 used for Earth-side links and VCID 11 for landed links, and arbitrary Ethernet MACs for the landed segment.
         </t>
         <table align="center" anchor="tab-ex-fullscen-uln">
           <name>ULN Instance Parameters</name>
@@ -4713,7 +4737,7 @@ Specific example addresses for each direct ULN instance are shown in <xref targe
             <tr>
               <td>1</td>
               <td>
-                <t>AOS-SDLP TBD</t>
+                <t>SDLP SAP List: {AOS (2), null, 10}</t>
               </td>
             </tr>
             <tr>
@@ -4727,33 +4751,33 @@ Specific example addresses for each direct ULN instance are shown in <xref targe
             <tr>
               <td>1</td>
               <td>
-                <t>AOS-SDLP TBD</t>
+                <t>SDLP SAP List: {AOS (2), null, 10}</t>
               </td>
             </tr>
             <tr>
               <td rowspan="2">41</td>
               <td>0</td>
               <td>
-                <t>AOS-SDLP TBD</t>
+                <t>SDLP SAP List: {AOS (2), TBD41, 10}</t>
               </td>
             </tr>
             <tr>
               <td>1</td>
               <td>
-                <t>AOS-SDLP TBD</t>
+                <t>SDLP SAP List: {AOS (2), TBD41, 11}</t>
               </td>
             </tr>
             <tr>
               <td rowspan="2">42</td>
               <td>0</td>
               <td>
-                <t>AOS-SDLP TBD</t>
+                <t>SDLP SAP List: {AOS (2), TBD42, 10}</t>
               </td>
             </tr>
             <tr>
               <td>1</td>
               <td>
-                <t>AOS-SDLP TBD</t>
+                <t>SDLP SAP List: {AOS (2), TBD42, 11}</t>
               </td>
             </tr>
             <tr>
@@ -4767,7 +4791,7 @@ Specific example addresses for each direct ULN instance are shown in <xref targe
             <tr>
               <td>1</td>
               <td>
-                <t>AOS-SDLP TBD</t>
+                <t>SDLP SAP List: {AOS (2), TBD51, 11}</t>
               </td>
             </tr>
             <tr>
@@ -4784,6 +4808,284 @@ Specific example addresses for each direct ULN instance are shown in <xref targe
 This scenario illustrates a more realistic and full example containing both highly-available, unchallenged segments as well as challenged segments.
 It also shows a case where different IP ULNs can be operated with varying characteristics (<em>e.g.</em>, MTU size) without issue as long as each node is properly configured.
         </t>
+      </section>
+    </section>
+    <section anchor="sec-ex-msg">
+      <name>Example Messaging</name>
+      <t>
+This section contains example SAND PDUs which correspond to messaging modes described in <xref target="sec-mode"/> sent from specific nodes of example scenarios of <xref target="sec-ex-scenario"/>.
+All example PDUs use the CBOR extended diagnostic notation defined in <xref section="G" target="RFC8610"/>, and all use deterministic encoding map order.
+      </t>
+      <section anchor="sec-ex-msg-single">
+        <name>Single-Homed Router Group Hello</name>
+        <t>
+This example uses the scenario from <xref target="sec-ex-single"/>, with the router node 2 sending periodic advertisements of its existence and available IP-based CLs via zero-configuration BP/UDPCLv2/IPv6 multicast (see <xref target="sec-transport-cls"/>).
+In this scenario, the router does not solicit any advertisement from the edge nodes and no such advertisement is sent.
+        </t>
+        <t>
+The messages in <xref target="fig-ex-msg-single-hello"/> indicate that the router is using UDPCLv2 and TCPCLv4 on their default ports.
+From this PDU the other edge nodes in the same multicast domain are able to determine that the router is willing to receive on either CL type and accept TCPCLv4 connections.
+        </t>
+        <figure anchor="fig-ex-msg-single-hello">
+          <name>Router Hello PDU</name>
+          <sourcecode type="cborseq"><![CDATA[
+1, / version /
+<<
+  8, / ULN msg /
+  {
+    3: 600000, / validity: 10 m /
+    4: 300000 / repitition: 5 m /
+  },
+  {
+    0: 0, / TP index 0 /
+    3: [ / IP address list /
+      h'fdcc2847e68800000000000000000002',
+      h'fe8000000000000002005efffe005302'
+    ],
+    4: 1500, / MTU bytes /
+    7: [1] / labels: this instance /
+  }
+>>,
+<<
+  3, / CL msg /
+  {
+    3: 600000, / validity: 10 m /
+    4: 300000 / repitition: 5 m /
+  },
+  {
+    0: 2, / type: UDPCLv2 /
+    1: 0, / TP index 0 /
+    5: true, / security: required /
+    6: 0b1100 / roles: receiver+sender /
+  },
+  {
+    0: 1, / type: TCPCLv4 /
+    1: 0, / TP index 0 /
+    5: true, / security: required /
+    6: 0b1101 / roles: receiver+sender+responder /
+  }
+>>
+]]></sourcecode>
+        </figure>
+        <t>
+Because both edge nodes have addresses in the same IP prefix, they can both use the routeable ULA address to reach the router.
+Depending on the topology of the IP underlayer, the edge nodes might also be able to reach the router via its link-local IPv6 address.
+        </t>
+      </section>
+      <section anchor="sec-ex-msg-multihome">
+        <name>Multi-Homed Router Group Hello</name>
+        <t>
+This example uses the scenario from <xref target="sec-ex-multihome"/>, with the router node 2 sending periodic advertisements of its existence and available IP-based CLs via zero-configuration BP/UDPCLv2/IPv6 multicast (see <xref target="sec-transport-cls"/>).
+In this scenario, the router does not solicit any advertisement from the edge nodes and no such advertisement is sent.
+        </t>
+        <t>
+The messages in <xref target="fig-ex-msg-multihome-hello"/> indicate that the router is using UDPCLv2 and TCPCLv4 on their default ports.
+From this PDU the other edge nodes in the same multicast domain are able to determine that the router is willing to receive on either CL type and accept TCPCLv4 connections.
+The LT Advertisement also indicates that the edge nodes have both advertised their own presence to the router, making each visible to the other via the router's advertisement.
+        </t>
+        <t>
+<cref>Replace IPN service 100 with real TBA3.</cref>
+        </t>
+        <figure anchor="fig-ex-msg-multihome-hello">
+          <name>Router Hello PDU</name>
+          <sourcecode type="cborseq"><![CDATA[
+1, / version /
+<<
+  8, / ULN msg /
+  {
+    3: 600000, / validity: 10 m /
+    4: 300000 / repitition: 5 m /
+  },
+  {
+    0: 0, / TP index 0 /
+    3: [ / IP address list /
+      h'fdcc2847e68800000000000000000002',
+      h'fdf7545025c700000000000000000080',
+      h'fe8000000000000002005efffe005302'
+    ],
+    4: 1500, / MTU bytes /
+    7: [1] / labels: this instance /
+  }
+>>,
+<<
+  3, / CL msg /
+  {
+    3: 600000, / validity: 10 m /
+    4: 300000 / repitition: 5 m /
+  },
+  {
+    0: 2, / type: UDPCLv2 /
+    1: 0, / TP index 0 /
+    5: true, / security: required /
+    6: 0b1100 / roles: receiver+sender /
+  },
+  {
+    0: 1, / type: TCPCLv4 /
+    1: 0, / TP index 0 /
+    5: true, / security: required /
+    6: 0b1101 / roles: receiver+sender+responder /
+  }
+>>,
+<<
+  5, / LT msg /
+  {
+    3: 60000 / validity: 1 m /
+  },
+  {
+    0: << [2, [977000, 1, 100]] >>, / node ID: ipn:977000.2.100 /
+    1: 2 / reachability: symmetric /
+  },
+  {
+    0: << [2, [977000, 3, 100]] >>, / node ID: ipn:977000.3.100 /
+    1: 2 / reachability: symmetric /
+  }
+>>
+]]></sourcecode>
+        </figure>
+        <t>
+This multi-homed case is more complex to the edge nodes because each one can only reach the router at a single routeable address.
+That reachability is influenced by the IP routing and interface configuration on each edge node.
+More details on this topic are discussed in <xref target="sec-ops-ulnprefs"/>.
+        </t>
+      </section>
+      <section anchor="sec-ex-msg-multipath">
+        <name>Multi-Path Targeted Hello</name>
+        <t>
+This example uses the scenario from <xref target="sec-ex-multipath"/>, with the router node 2 sending targeted hello to edge node 3 as a hailing message when one or both of the expected uplink is planned to be available.
+The router also solicits data from the edge node to verify its downlink reachability.
+        </t>
+        <t>
+The messages in <xref target="fig-ex-msg-multipath-hello1"/> indicate that the router is using EPPCL and LTPCL/EPP on VCID 61 and 61, but VCID 62 is the currently active link.
+This message also filters-out the information from TP index 0, which are not pertinent to the edge node to which the PDU is sent.
+        </t>
+        <figure anchor="fig-ex-msg-multipath-hello1">
+          <name>Router Hello PDU</name>
+          <sourcecode type="cborseq"><![CDATA[
+1, / version /
+<<
+  8, / ULN msg /
+  {
+    3: 60000 / validity: 1 m /
+  },
+  {
+    0: 1, / TP index 1 /
+    3: [ / SDLP SAP list /
+      [2, null, 61] / AOS VCID 61 /
+    ],
+    4: 2048 / MTU bytes /
+  },
+  {
+    0: 2, / TP index 2 /
+    3: [ / SDLP SAP list /
+      [2, null, 62] / AOS VCID 62 /
+    ],
+    4: 256, / MTU bytes /
+    7: [1] / labels: this instance /
+  }
+>>,
+<<
+  3, / CL msg /
+  {
+    3: 60000 / validity: 1 m /
+  },
+  {
+    0: 5, / type: EPPCL /
+    1: 1, / TP index 1 /
+    6: 0b1100 / roles: receiver+sender /
+  },
+  {
+    0: 7, / type: LTPCL over EPP /
+    1: 1, / TP index 1 /
+    6: 0b1100 / roles: receiver+sender /
+  },
+  {
+    0: 5, / type: EPPCL /
+    1: 2, / TP index 2 /
+    6: 0b1100 / roles: receiver+sender /
+  },
+  {
+    0: 7, / type: LTPCL over EPP /
+    1: 2, / TP index 2 /
+    6: 0b1100 / roles: receiver+sender /
+  }
+>>,
+<<
+  1, / solicitation msg /
+  {
+    3: 60000 / validity: 1 m /
+  },
+  {
+    -1: [3, 5, 8] / solicit: CL+LT+ULN /
+  }
+>>
+]]></sourcecode>
+        </figure>
+        <t>
+After the edge node 3 delivers and processes the SAND PDU and the node's policy allows a response to be sent, the content of the response is shown in <xref target="fig-ex-msg-multipath-hello2"/>.
+The response PDU itself is sent over the mutually supported EPPCL via the same VCID 62 as the router sent its PDU.
+This response that node 3 is capable of using EPPCL over the same two VCIDs, and indicates to the router its own "heard" status in the LT advertisement.
+        </t>
+        <t>
+<cref>Replace SCID 3 below with real example. Replace IPN service 100 with real TBA3.</cref>
+        </t>
+        <figure anchor="fig-ex-msg-multipath-hello2">
+          <name>Edge Response PDU</name>
+          <sourcecode type="cborseq"><![CDATA[
+1, / version /
+<<
+  8, / ULN msg /
+  {
+    3: 60000 / validity: 1 m /
+  },
+  {
+    0: 0, / TP index 0 /
+    3: [ / SDLP SAP list /
+      [2, 3, 61] / AOS VCID 61 /
+    ],
+    4: 2048 / MTU bytes /
+  },
+  {
+    0: 1, / TP index 1 /
+    3: [ / SDLP SAP list /
+      [2, 3, 62] / AOS VCID 62 /
+    ],
+    4: 256, / MTU bytes /
+    7: [1] / labels: this instance /
+  }
+>>,
+<<
+  3, / CL msg /
+  {
+    3: 60000 / validity: 1 m /
+  },
+  {
+    0: 5, / type: EPPCL /
+    1: 0, / TP index 0 /
+    6: 0b1100 / roles: receiver+sender /
+  },
+  {
+    0: 5, / type: EPPCL /
+    1: 1, / TP index 1 /
+    6: 0b1100 / roles: receiver+sender /
+  }
+>>,
+<<
+  5, / LT msg /
+  {
+    3: 60000 / validity: 1 m /
+  },
+  {
+    0: << [2, [977000, 2, 100]] >>, / node ID: ipn:977000.2.100 /
+    1: 1 / reachability: heard /
+    2: [ / routing metrics /
+      {
+        3: 1 / local TP index 1 /
+      }
+    ]
+  }
+>>
+]]></sourcecode>
+        </figure>
       </section>
     </section>
     <section anchor="sec-doc-ack" numbered="false">
