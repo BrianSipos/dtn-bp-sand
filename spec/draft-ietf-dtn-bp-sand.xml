@@ -346,20 +346,23 @@ All other TP parameters are interpreted as applying to that logical channel.
 Each CL instance under such a TP corresponds with a packet service user on that channel.
             </t>
             <t>
-In the SDLP architecture, unique identifiers are assigned to entire nodes (a "spacecraft" or a "ground system") using a spacecraft identifier (SCID).
-Each SDLP frame protocol is identified by a unique transfer frame version number (TFVN), and the combination of TFVN and SCID are together known as the global SCID (GSCID).
+In the SDLP architecture, unique identifiers are assigned to entire nodes (a "spacecraft" or a "ground system") using a spacecraft identifier (SCID) number.
+Each SDLP frame protocol is identified by a unique transfer frame version number (TFVN) and defines the domain of valid SCID numbers.
+The combination of TFVN and SCID are together known as the global SCID (GSCID).
             </t>
             <t>
 One transfer frame protocol supported by this specification is the Advanced Orbiting Systems SDLP (AOS-SDLP) <xref target="CCSDS-AOS"/> identified by TFVN 2.
+This protocol uses a 10-bit SCID with valid numbers between 0 and <tt>0x3FF</tt> inclusive.
 This protocol provides a Virtual Channel Packet (VCP) service identified by a 6-bit Virtual Channel Identifier (VCID) under the GSCID.
             </t>
             <t>
 Another frame protocol is the Unified Space Data Link Protocol (USLP) <xref target="CCSDS-USLP"/> identified by TFVN 4.
+This protocol uses a 16-bit SCID with valid numbers between 0 and <tt>0xFFFF</tt> inclusive.
 This protocol provides a VCP service identified by a 6-bit VCID as well as a Multiplexer Access Point Packet (MAPP) service under each VCID with an additional 4-bit Multiplexer Access Point Identifier (MAPID).
             </t>
             <t>
 Other services provided by those data link protocols are not used by a BP CL type and so not handled by any SAND identifiers or structures.
-Within the CL types defined by this document, only the Encapsulation Packet Protocol (EPP) <xref target="CCSDS-EPP"/> is used with one of these packet services so packet version number 8 is the only one used.
+Within the CL types defined by this document only the Encapsulation Packet Protocol (EPP) <xref target="CCSDS-EPP"/> is used with one of these packet services, which uses packet version number 8 within each packet service.
             </t>
           </section>
         </section>
@@ -1650,14 +1653,14 @@ sdlp-sap-address = sdlp-aos-gvcid / sdlp-uslp-gmapid
 ; VCP over AOS addressed by GVCID
 sdlp-aos-gvcid = [
     tfvn: 2,
-    scid: (0x000 .. 0x3FF) / null,
+    scid: (0..0x3FF) / null,
     vcid: sdlp-vcid
 ]
 ; MAPP or VCP over USLP addressed by GMAPID
 ; or GVCID when mapid is null
 sdlp-uslp-gmapid = [
     tfvn: 4,
-    scid: (0x0000 .. 0xFFFF) / null,
+    scid: (0..0xFFFF) / null,
     vcid: sdlp-vcid,
     mapid: sdlp-mapid / null
 ]
