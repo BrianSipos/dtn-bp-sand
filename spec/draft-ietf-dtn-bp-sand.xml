@@ -334,7 +334,7 @@ When applied to IP underlayer technology <xref target="RFC791"/> <xref target="R
 Each CL instance under such a TP represents how transport layers (and above) in the IP architecture bind to that interface.
             </t>
             <t>
-In the IP architecture <xref target="RFC4003"/>, addresses are assigned to the interface as a "zone" and transports bind to those addresses (and optionally zones).
+In the IP architecture, addresses are assigned to the interface as a "zone" and transports bind to those addresses (and optionally zones).
 Because zone identifiers are internal to a node, there is no strict relationship in SAND between an advertising node's (internal) zone identifiers and TP Index values in ULN Advertisement messages.
             </t>
           </section>
@@ -3320,7 +3320,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             </tr>
             <tr>
               <td>6</td>
-              <td>SDLP Channel List</td>
+              <td>SDLP SAP List</td>
               <td><xref target="sec-msg-uln-sdlp"/> of [This specification]</td>
             </tr>
             <tr>
@@ -3649,12 +3649,6 @@ Specifications of new type-specific parameters need to define the associated CL 
               <td>-1</td>
               <td>Hint Support</td>
               <td><xref target="sec-msg-cl-type-btpuoe"/> of [This specification]</td>
-            </tr>
-            <tr>
-              <td>9</td>
-              <td>-1</td>
-              <td>BIBE EID</td>
-              <td><xref target="sec-msg-cl-type-bibe"/> of [This specification]</td>
             </tr>
           </tbody>
         </table>
@@ -4076,7 +4070,6 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3444.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3552.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3971.xml"/>
-        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4003.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4193.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4632.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4838.xml"/>
