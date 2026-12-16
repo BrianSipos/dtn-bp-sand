@@ -1528,13 +1528,13 @@ The IP-related parameters are listed below and correspond with the CDDL of <xref
           <dl>
             <dt>DNS Name List:</dt>
             <dd>
-This pair uses key 2 and value type <tt>dns-name-ctr</tt> containing DNS names in accordance with <xref target="RFC1034"/>.
+This pair uses key 2 and value type <tt>dns-name-ctr</tt> containing DNS names, in accordance with <xref target="RFC1034"/>, for which the advertising node is resolvable to its IP addresses.
 If this parameter is absent the node <bcp14>SHALL</bcp14> be treated as not having a DNS name on the ULN.
             </dd>
             <dt>IP Address List:</dt>
             <dd>
               <t>
-This pair uses key 3 and value type <tt>ip-addr-ctr</tt> containing IPv4 or IPv6 addresses encoded as 4-byte or 16-byte strings respectively.
+This pair uses key 3 and value type <tt>ip-addr-ctr</tt> containing IPv4 or IPv6 addresses, encoded as 4-byte or 16-byte strings respectively, for which the advertising node is reachable.
 The encodings are consistent with the types <tt>ipv4-address</tt> and <tt>ipv6-address</tt> from <xref section="5" target="RFC9164"/>).
 If this parameter is absent the node <bcp14>SHALL</bcp14> be treated as not having a specific IP address on the ULN.
               </t>
@@ -1544,7 +1544,7 @@ This address list <bcp14>MAY</bcp14> contain link-local addresses if the sender 
             </dd>
             <dt>MAC Address List:</dt>
             <dd>
-This pair uses key 5 and value type <tt>mac-addr-ctr</tt> containing EUI-48 or EUI-64 addresses encoded as 6-byte or 8-byte strings respectively.
+This pair uses key 5 and value type <tt>mac-addr-ctr</tt> containing EUI-48 or EUI-64 addresses, encoded as 6-byte or 8-byte strings respectively, for which the advertising node is reachable.
 The encodings are consistent with the unwrapped CBOR tag 48 from <xref section="2.4" target="RFC9542"/>).
 If this parameter is absent the node <bcp14>SHALL</bcp14> be treated as not having a specific MAC address on the ULN.
             </dd>
@@ -1607,24 +1607,22 @@ mac-vlan-id = 0 .. 0xFFF
         <section anchor="sec-msg-uln-sdlp">
           <name>SDLP-Related ULN Parameters</name>
           <t>
-As explained in <xref target="sec-protocol-uln-tech-sdlp"/>, a TP used to indicate access to an SDLP packet service is identified by a tuple of data link parameters qualified by a specific TFVN.
+As explained in <xref target="sec-protocol-uln-tech-sdlp"/>, a TP used to indicate access to an SDLP packet service is identified by a tuple of data link parameters together referred to as a "SAP address".
 This is in contrast to an IP-related ULN TP, for which each IP endpoint has an unique address (either globally or within a ULN).
-
-a TP which represents access to a SDLP data link does not necessarily need to advertise its own identity in order to communicate over the data link.
           </t>
           <t>
-For the VCP service of AOS-SDLP, each channel is identified by the tuple of: TFVN, SCID number or <tt>null</tt>, VCID.
+For the VCP service of AOS-SDLP, the SAP address is the tuple of: TFVN, SCID number or <tt>null</tt>, VCID number.
 When the SCID field is a valid integer, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames using that destination-marked SCID.
 When the SCID field is a <tt>null</tt> value it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames containing any other (source-marked) SCID.
-This corresponds with the first specialization of <tt>$sdlp-chan-ident</tt> in <xref target="fig-msg-uln-sdlp"/>.
+This corresponds with the CDDL rule <tt>sdlp-aos-gvcid</tt> in <xref target="fig-msg-uln-sdlp"/>.
           </t>
           <t>
-For the MAPP or VCP service of USLP, each channel is identified by the tuple of: TFVN, SCID number or <tt>null</tt>, VCID, MAPID number or <tt>null</tt>.
+For the MAPP or VCP service of USLP, the SAP address is the tuple of: TFVN, SCID number or <tt>null</tt>, VCID number, MAPID number or <tt>null</tt>.
 When the SCID field is a valid integer, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames containing that SCID with a "Source-or-Destination" field of 1 (indicating destination).
 When the SCID field is a <tt>null</tt> value, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames containing any SCID with a "Source-or-Destination" field of 0 (indicating source).
 When the MAPID field is a valid integer, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames with that MAPID.
 When the MAPID field is a <tt>null</tt> value, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames with any MAPID.
-This corresponds with the second specialization of <tt>$sdlp-chan-ident</tt> in <xref target="fig-msg-uln-sdlp"/>.
+This corresponds with the CDDL rule <tt>sdlp-uslp-gmapid</tt> in <xref target="fig-msg-uln-sdlp"/>.
           </t>
           <t>
 The registry of SCID numbers is maintained by SANA <xref target="SANA-SCID"/>, while the VCID and MAPID numbers are all entity- or mission-specific.
@@ -1633,31 +1631,32 @@ The registry of SCID numbers is maintained by SANA <xref target="SANA-SCID"/>, w
 The SDLP-related parameters are listed below and correspond with the CDDL of <xref target="fig-msg-uln-sdlp"/>.
           </t>
           <dl>
-            <dt>SDLP Channel List:</dt>
+            <dt>SDLP SAP List:</dt>
             <dd>
-This pair uses key 6 and value type <tt>sdlp-chan-ctr</tt> containing SDLP channel identifiers.
-Each channel identifier is a tuple of data link parameters for which the advertising node is reachable, as explained above.
-If this parameter is absent then other means of determining an associated GSCID are needed, or when the advertising node only uses the data frame GSCID as the source entity.
+This pair uses key 6 and value type <tt>sdlp-sap-ctr</tt> containing separate SAP addresses of each packet service on the ULN through which the advertising node is reachable.
+If this parameter is absent the node <bcp14>SHALL</bcp14> be treated as not having a specific SAP address on the ULN.
             </dd>
           </dl>
           <figure anchor="fig-msg-uln-sdlp">
             <name>SDLP Termination Point Parameters CDDL</name>
             <sourcecode type="cddl"><![CDATA[
-; CCSDS GSCID
+; SDLP SAP List
 $$uln-grp //= (
-    6: sdlp-chan-ctr
+    6: sdlp-sap-ctr
 )
-sdlp-chan-ctr = [+ $sdlp-chan-ident]
+sdlp-sap-ctr = [+ $sdlp-sap-address]
+sdlp-sap-address = sdlp-aos-gvcid / sdlp-uslp-gmapid
 
-; VCP over AOS
-$sdlp-chan-ident /= [
-    version: 2,
+; VCP over AOS addressed by GVCID
+sdlp-aos-gvcid = [
+    tfvn: 2,
     scid: (0x000 .. 0x3FF) / null,
     vcid: sdlp-vcid
 ]
-; MAPP or VCP over USLP
-$sdlp-chan-ident /= [
-    version: 4,
+; MAPP or VCP over USLP addressed by GMAPID
+; or GVCID when mapid is null
+sdlp-uslp-gmapid = [
+    tfvn: 4,
     scid: (0x0000 .. 0xFFFF) / null,
     vcid: sdlp-vcid,
     mapid: sdlp-mapid / null
