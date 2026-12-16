@@ -330,7 +330,7 @@ This includes how SAND <xref target="sec-info-bases">information bases</xref> ar
           <section anchor="sec-protocol-uln-tech-ip">
             <name>IP Technology</name>
             <t>
-When applied to IP underlayer technology <xref target="RFC8200"/> <xref target="RFC8344"/>, each ULN TP corresponds with an IP "interface" and TP parameters are interpreted as applying to that single interface.
+When applied to IP underlayer technology <xref target="RFC791"/> <xref target="RFC8200"/> <xref target="RFC8344"/>, each ULN TP corresponds with an IP "interface" and TP parameters are interpreted as applying to that single interface.
 Each CL instance under such a TP represents how transport layers (and above) in the IP architecture bind to that interface.
             </t>
             <t>
@@ -341,7 +341,7 @@ Because zone identifiers are internal to a node, there is no strict relationship
           <section anchor="sec-protocol-uln-tech-sdlp">
             <name>CCSDS SDLP Technology</name>
             <t>
-When applied to CCSDS SDLP technology <xref target="CCSDS-SDLP"/>, each ULN TP corresponds with the local "service access point" of a logical channel associated with a specific packet service of a data link protocol.
+When applied to CCSDS SDLP technology <xref target="CCSDS-SDLP"/> <xref target="CCSDS-AOS"/> <xref target="CCSDS-USLP"/>, each ULN TP corresponds with the local "service access point" of a logical channel associated with a specific packet service of a data link protocol.
 All other TP parameters are interpreted as applying to that logical channel.
 Each CL instance under such a TP corresponds with a packet service user on that channel.
             </t>
@@ -359,6 +359,7 @@ This protocol provides a VCP service identified by a 6-bit VCID as well as a Mul
             </t>
             <t>
 Other services provided by those data link protocols are not used by a BP CL type and so not handled by any SAND identifiers or structures.
+Within the CL types defined by this document, only the Encapsulation Packet Protocol (EPP) <xref target="CCSDS-EPP"/> is used with one of these packet services so packet version number 8 is the only one used.
             </t>
           </section>
         </section>
@@ -463,8 +464,8 @@ A node participating in the SAND protocol is expected to use lower-layer discove
 This might involve the use of IPv4 Internet Router Discovery Protocol (IRDP) <xref target="RFC1256"/> or IPv6 Secure Neighbor Discovery Protocol (SEND) <xref target="RFC3971"/> <xref target="RFC4861"/> to determine IP neighbors, the Dynamic Host Configuration Protocol (DHCP) <xref target="RFC2131"/> <xref target="RFC8415"/> to assign addresses and network-level parameters, or the Dynamic Link Exchange Protocol (DLEP) <xref target="RFC8175"/> to discover connectivity and specific IP neighbor nodes.
         </t>
         <t>
-The robust and delay-tolerant protocol in this document is also compatible with the DNS-Based Service Discovery (DNS-SD) of BP routers by edge nodes <xref target="I-D.sipos-dtn-edge-zeroconf"/>.
-The SAND protocol can be used to enroll an edge router in a BP network and synchronize routing information across a variety of network and link types, while DNS-SD is used within IP stub underlay networks (or enclaves) at the edges of the BP network for simpler and more synchronous edge nodes.
+The robust and delay-tolerant protocol in this document is also compatible with the DNS-Based Service Discovery (DNS-SD) <xref target="RFC6763"/> of BP routers by edge nodes <xref target="I-D.sipos-dtn-edge-zeroconf"/>.
+The SAND protocol can be used to enroll an edge router in a BP network and synchronize routing information across a variety of network and link types, while DNS-SD is used within IP stub underlay networks (or isolated IP domains) at the edges of the BP network for simpler and more synchronous edge nodes.
         </t>
       </section>
     </section>
@@ -2281,7 +2282,7 @@ btpu-hint = 0x00 .. 0x7F
         <section anchor="sec-msg-cl-type-eppcl">
           <name>EPPCL</name>
           <t>
-This CL type uses the CCSDS Encapsulation Packet Protocol (EPP) <xref target="CCSDS-EPP"/> as a BP PDU transport using the existing EPP Protocol Identifier code point 4 <xref target="CCSDS-BPv7"/> <xref target="CCSDS-BPv7-OB"/>.
+This CL type uses the CCSDS EPP <xref target="CCSDS-EPP"/> as a direct BP PDU transport using the existing EPP Protocol Identifier code point 4 <xref target="CCSDS-BPv7"/> <xref target="CCSDS-BPv7-OB"/>.
 The EPP uses have no other options, encoded parameters, or aggregations, so the diagram of <xref target="fig-msg-cl-type-eppcl"/> does not include an explicit "EPPCL" layer.
 This CL type relies on the <xref target="sec-msg-uln-sdlp">SDLP-related ULN parameters</xref> of its parent Termination Point to identify the specific packet service(s) used to convey EPP PDUs.
           </t>
@@ -3624,19 +3625,19 @@ Specifications of new type-specific parameters need to define the associated CL 
               <td><xref target="sec-msg-cl-type-udpclv2"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>3,7,8</td>
+              <td>3,7</td>
               <td>-1</td>
               <td>Engine ID</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>3,7,8</td>
+              <td>3,7</td>
               <td>-2</td>
               <td>Extension Support</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>3,7,8</td>
+              <td>3,7</td>
               <td>-3</td>
               <td>Client Service ID Support</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
@@ -3943,7 +3944,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             <date/>
           </front>
         </reference>
-        <reference anchor="CCSDS-BPv6" target="https://ccsds.org/Pubs/734x2b1.pdf">
+        <reference anchor="CCSDS-BPv6" target="https://ccsds.org/publications/bluebooks/entry/3164/">
           <front>
             <title>CCSDS Bundle Protocol Specification</title>
             <seriesInfo name="CCSDS" value="734.2-B-1"/>
@@ -3953,17 +3954,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             <date month="September" year="2015"/>
           </front>
         </reference>
-        <reference anchor="CCSDS-BPv7-OB" target="https://ccsds.org/publications/orangebooks/entry/4218/">
-          <front>
-            <title>CCSDS Bundle Protocol Specification (Experimental)</title>
-            <seriesInfo name="CCSDS" value="734.20-O-1"/>
-            <author>
-              <organization>Consultative Committee for Space Data Systems</organization>
-            </author>
-            <date month="April" year="2025"/>
-          </front>
-        </reference>
-        <reference anchor="CCSDS-BPv7" target="TBA">
+        <reference anchor="CCSDS-BPv7" target="">
           <front>
             <title>CCSDS Bundle Protocol Specification</title>
             <seriesInfo name="CCSDS" value="TBA"/>
@@ -4012,7 +4003,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             <date month="October" year="2025"/>
           </front>
         </reference>
-        <reference anchor="CCSDS-SABR" target="https://public.ccsds.org/Pubs/734x3b1.pdf">
+        <reference anchor="CCSDS-SABR" target="https://ccsds.org/publications/bluebooks/entry/3167/">
           <front>
             <title>Schedule-Aware Bundle Routing</title>
             <seriesInfo name="CCSDS" value="734.3-B-1"/>
@@ -4067,6 +4058,16 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             <date month="September" year="2015"/>
           </front>
         </reference>
+        <reference anchor="CCSDS-BPv7-OB" target="https://ccsds.org/publications/orangebooks/entry/4218/">
+          <front>
+            <title>CCSDS Bundle Protocol Specification (Experimental)</title>
+            <seriesInfo name="CCSDS" value="734.20-O-1"/>
+            <author>
+              <organization>Consultative Committee for Space Data Systems</organization>
+            </author>
+            <date month="April" year="2025"/>
+          </front>
+        </reference>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.826.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.1256.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.2131.xml"/>
@@ -4084,6 +4085,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.5444.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.5706.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.6130.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.6763.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.7020.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.7942.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8085.xml"/>
