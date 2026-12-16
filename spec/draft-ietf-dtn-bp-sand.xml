@@ -321,24 +321,50 @@ Because of its neutrality, some of the general-purpose information base and para
 For example, the CL roles defined in this document (see <xref target="cl-param-roles"/>) are "initiator" and "responder".
 The definition of an initiator role is CL-specific but is expected to involve initiating outgoing protocol conversations/connections/sessions, while a responder role is expected to involve listening for and responding to incoming ones.
         </t>
-        <section>
+        <section anchor="sec-protocol-uln-tech">
           <name>Relationship to Specific Technologies</name>
           <t>
 Although the SAND transport is neutral about underlayer technologies, there are aspects of SAND which need to have well-defined relationships to entities and terminology of specific technologies.
 This includes how SAND <xref target="sec-info-bases">information bases</xref> are constructed from the advertising node internal state and how SAND <xref target="sec-msg">message data</xref> are interpreted by other participating nodes.
           </t>
-          <t>
-When applied to IP underlayer technology <xref target="RFC8200"/> <xref target="RFC8344"/>, each TP corresponds with an IP "interface" and TP parameters are interpreted as applying to that single interface.
+          <section anchor="sec-protocol-uln-tech-ip">
+            <name>IP Technology</name>
+            <t>
+When applied to IP underlayer technology <xref target="RFC791"/> <xref target="RFC8200"/> <xref target="RFC8344"/>, each ULN TP corresponds with an IP "interface" and TP parameters are interpreted as applying to that single interface.
 Each CL instance under such a TP represents how transport layers (and above) in the IP architecture bind to that interface.
-In the IP architecture, addresses are assigned to the interface as a "zone" and transports bind to those addresses (and optionally zones).
+            </t>
+            <t>
+In the IP architecture <xref target="RFC4003"/>, addresses are assigned to the interface as a "zone" and transports bind to those addresses (and optionally zones).
 Because zone identifiers are internal to a node, there is no strict relationship in SAND between an advertising node's (internal) zone identifiers and TP Index values in ULN Advertisement messages.
-          </t>
-          <t>
-When applied to CCSDS SDLP technology <xref target="CCSDS-SDLP"/>, each TP corresponds with the local endpoint of a physical channel and TP parameters are interpreted as applying to that channel.
-Each CL instance under such a TP corresponds with a "service access point" of a single data link service on that channel.
-In the SDLP architecture, identifiers are assigned to entire nodes (a "spacecraft" or a "ground system") rather than specific channels, so when all parameters are otherwise equal multiple distinct channels can be coalesced into one TP in ULN Advertisement messages.
-There can be operational convenience to keeping distinct TP Index values for physical channels, so any coalescing is optional.
-          </t>
+            </t>
+          </section>
+          <section anchor="sec-protocol-uln-tech-sdlp">
+            <name>CCSDS SDLP Technology</name>
+            <t>
+When applied to CCSDS SDLP technology <xref target="CCSDS-SDLP"/> <xref target="CCSDS-AOS"/> <xref target="CCSDS-USLP"/>, each ULN TP corresponds with the local service access point (SAP) of a logical channel associated with a specific packet service of a data link protocol.
+All other TP parameters are interpreted as applying to that logical channel.
+Each CL instance under such a TP corresponds with a packet service user on that channel.
+            </t>
+            <t>
+In the SDLP architecture, unique identifiers are assigned to entire nodes (a "spacecraft" or a "ground system") using a spacecraft identifier (SCID) number.
+Each SDLP frame protocol is identified by a unique transfer frame version number (TFVN) and defines the domain of valid SCID numbers.
+The combination of TFVN and SCID are together known as the global SCID (GSCID).
+            </t>
+            <t>
+One transfer frame protocol supported by this specification is the Advanced Orbiting Systems SDLP (AOS-SDLP) <xref target="CCSDS-AOS"/> identified by TFVN 2.
+This protocol uses a 10-bit SCID with valid numbers between 0 and <tt>0x3FF</tt> inclusive.
+This protocol provides a Virtual Channel Packet (VCP) service identified by a 6-bit Virtual Channel Identifier (VCID) under the GSCID.
+            </t>
+            <t>
+Another frame protocol is the Unified Space Data Link Protocol (USLP) <xref target="CCSDS-USLP"/> identified by TFVN 4.
+This protocol uses a 16-bit SCID with valid numbers between 0 and <tt>0xFFFF</tt> inclusive.
+This protocol provides a VCP service identified by a 6-bit VCID as well as a Multiplexer Access Point Packet (MAPP) service under each VCID with an additional 4-bit Multiplexer Access Point Identifier (MAPID).
+            </t>
+            <t>
+Other services provided by those data link protocols are not used by a BP CL type and so not handled by any SAND identifiers or structures.
+Within the CL types defined by this document only the Encapsulation Packet Protocol (EPP) <xref target="CCSDS-EPP"/> is used with one of these packet services, which uses packet version number 8 within each packet service.
+            </t>
+          </section>
         </section>
       </section>
       <section anchor="sec-protocol-ident">
@@ -366,16 +392,16 @@ Endpoints in an underlayer network translate into <xref target="sec-msg-uln">TP 
 Because advertisements need to be interpreted from the point of view of another participating node, the ULN names and/or addresses being advertised must be somehow reachable by a neighbor node to be useful.
           </t>
           <t>
-For the case of IP technology, this means that link-local addressing is meaningful only in cases where there is an expectation that participating nodes will also have an address under the same prefix and there is reachability to the advertising node.
+For the case of <xref target="sec-protocol-uln-tech-ip">IP technology</xref>, this means that link-local addressing is meaningful only in cases where there is an expectation that participating nodes will also have an address under the same prefix and there is reachability to the advertising node.
 Additionally, using IP as the "bottom" of a <xref target="sec-protocol-ident-cl">fully specified CL type</xref> assumes that there is some other mechanism by which the participating nodes ensure IP reachability (<em>e.g.</em>, the IPv4 Address Resolution Protocol <xref target="RFC826"/> or IPv6 Neighbor Discovery Protocol <xref target="RFC4861"/>).
 There is an expectation that routeable IP prefixes and addresses will be properly assigned by relevant internet numbering authorities <xref target="RFC7020"/> so that their uses do not collide across ULNs.
           </t>
           <t>
-In the case of SDLP technology, each protocol uses a spacecraft identifier (SCID) to identify either the sending or receiving node, rather than a specific (physical or logical) channel terminating at that node.
+In the case of <xref target="sec-protocol-uln-tech-sdlp">SDLP technology</xref>, each SAP address contains a SCID number to identify either the sending or receiving node, rather than a specific (physical or logical) channel terminating at that node.
 The SCID identifies the receiving node in Earth-to-space "forward" modes and the sending node in space-to-Earth "return" modes, as explained in Section&nbsp;2.2 of <xref target="CCSDS-SDLP"/>.
 The determination of which SCID to use for inter-satellite links or more complex cases is mission-specific. <cref>Is there a good reference for conventions here?</cref>
-The use of more fine grained "virtual channel" identifiers allows differentiation of frames within a data link instance (similar to IP differentiated services <xref target="RFC2474"/>) but these identifiers are not meant to have well-known meaning outside of that individual instance.
-A node is free to re-use virtual channel identifiers for entirely different purposes when communicating with different neighbors or even over different links with the same neighbors.
+The use of more fine grained SAP addresses allows differentiation of frames within a data link instance to individual instances of packet services.
+A node is free to re-use SAP addresses for entirely different purposes when communicating with different neighbors or even over different links with the same neighbors, so planning and operational care must be taken when assigning and using these SAP addresses.
           </t>
         </section>
       </section>
@@ -441,8 +467,8 @@ A node participating in the SAND protocol is expected to use lower-layer discove
 This might involve the use of IPv4 Internet Router Discovery Protocol (IRDP) <xref target="RFC1256"/> or IPv6 Secure Neighbor Discovery Protocol (SEND) <xref target="RFC3971"/> <xref target="RFC4861"/> to determine IP neighbors, the Dynamic Host Configuration Protocol (DHCP) <xref target="RFC2131"/> <xref target="RFC8415"/> to assign addresses and network-level parameters, or the Dynamic Link Exchange Protocol (DLEP) <xref target="RFC8175"/> to discover connectivity and specific IP neighbor nodes.
         </t>
         <t>
-The robust and delay-tolerant protocol in this document is also compatible with the DNS-Based Service Discovery (DNS-SD) of BP routers by edge nodes <xref target="I-D.sipos-dtn-edge-zeroconf"/>.
-The SAND protocol can be used to enroll an edge router in a BP network and synchronize routing information across a variety of network and link types, while DNS-SD is used within IP stub underlay networks (or enclaves) at the edges of the BP network for simpler and more synchronous edge nodes.
+The robust and delay-tolerant protocol in this document is also compatible with the DNS-Based Service Discovery (DNS-SD) <xref target="RFC6763"/> of BP routers by edge nodes <xref target="I-D.sipos-dtn-edge-zeroconf"/>.
+The SAND protocol can be used to enroll an edge router in a BP network and synchronize routing information across a variety of network and link types, while DNS-SD is used within IP stub underlay networks (or isolated IP domains) at the edges of the BP network for simpler and more synchronous edge nodes.
         </t>
       </section>
     </section>
@@ -1078,7 +1104,7 @@ This is accomplished by using one or all of the following as needed on each ULN 
           <li>Sending with <xref target="sec-msg-cl-type-btpuoe">BTPU over Ethernet</xref> to a multicast destination.</li>
         </ul>
         <t>
-There is also the possibility of using one of the CCSDS space data link protocols in a broadcast mode over a specific virtual channel, but there is no well-known virtual channel identifier (VCID) reserved by SANA for this purpose.
+There is also the possibility of using one of the CCSDS space data link protocols in a broadcast mode over a specific virtual channel, but there is no well-known VCID reserved by SANA for this purpose.
 All participating nodes would need to have prior agreement about which VCID to use for this service, so this strategy is not truly zero-configuration.
         </t>
         <section>
@@ -1505,13 +1531,13 @@ The IP-related parameters are listed below and correspond with the CDDL of <xref
           <dl>
             <dt>DNS Name List:</dt>
             <dd>
-This pair uses key 2 and value type <tt>tstr</tt> or array of <tt>tstr</tt> from DNS names in accordance with <xref target="RFC1034"/>.
+This pair uses key 2 and value type <tt>dns-name-ctr</tt> containing DNS names, in accordance with <xref target="RFC1034"/>, for which the advertising node is resolvable to its IP addresses.
 If this parameter is absent the node <bcp14>SHALL</bcp14> be treated as not having a DNS name on the ULN.
             </dd>
             <dt>IP Address List:</dt>
             <dd>
               <t>
-This pair uses key 3 and value type <tt>ip-addr-ctr</tt> from IPv4 or IPv6 addresses encoded as 4-byte or 16-byte strings respectively.
+This pair uses key 3 and value type <tt>ip-addr-ctr</tt> containing IPv4 or IPv6 addresses, encoded as 4-byte or 16-byte strings respectively, for which the advertising node is reachable.
 The encodings are consistent with the types <tt>ipv4-address</tt> and <tt>ipv6-address</tt> from <xref section="5" target="RFC9164"/>).
 If this parameter is absent the node <bcp14>SHALL</bcp14> be treated as not having a specific IP address on the ULN.
               </t>
@@ -1521,7 +1547,7 @@ This address list <bcp14>MAY</bcp14> contain link-local addresses if the sender 
             </dd>
             <dt>MAC Address List:</dt>
             <dd>
-This pair uses key 5 and value type <tt>mac-addr-ctr</tt> from EUI-48 or EUI-64 addresses encoded as 6-byte or 8-byte strings respectively.
+This pair uses key 5 and value type <tt>mac-addr-ctr</tt> containing EUI-48 or EUI-64 addresses, encoded as 6-byte or 8-byte strings respectively, for which the advertising node is reachable.
 The encodings are consistent with the unwrapped CBOR tag 48 from <xref section="2.4" target="RFC9542"/>).
 If this parameter is absent the node <bcp14>SHALL</bcp14> be treated as not having a specific MAC address on the ULN.
             </dd>
@@ -1584,31 +1610,62 @@ mac-vlan-id = 0 .. 0xFFF
         <section anchor="sec-msg-uln-sdlp">
           <name>SDLP-Related ULN Parameters</name>
           <t>
-Unlike IP-related ULN termination points (see <xref target="sec-msg-uln-ip"/>), a termination point which represents access to a CCSDS data link does not necessarily need to advertise its own identity in order to communicate over the data link.
-Each version of SDLP uses a unique, version-qualified SCID to identify either the sending or receiving node within each data link frame.
+As explained in <xref target="sec-protocol-uln-tech-sdlp"/>, a TP used to indicate access to an SDLP packet service is identified by a tuple of data link parameters together referred to as a "SAP address".
+This is in contrast to an IP-related ULN TP, for which each IP endpoint has an unique address (either globally or within a ULN).
+          </t>
+          <t>
+For the VCP service of AOS-SDLP, the SAP address is the tuple of: TFVN, SCID number or <tt>null</tt>, VCID number.
+When the SCID field is a valid integer, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames using that destination-marked SCID.
+When the SCID field is a <tt>null</tt> value it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames containing any other (source-marked) SCID.
+This corresponds with the CDDL rule <tt>sdlp-aos-gvcid</tt> in <xref target="fig-msg-uln-sdlp"/>.
+          </t>
+          <t>
+For the MAPP or VCP service of USLP, the SAP address is the tuple of: TFVN, SCID number or <tt>null</tt>, VCID number, MAPID number or <tt>null</tt>.
+When the SCID field is a valid integer, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames containing that SCID with a "Source-or-Destination" field of 1 (indicating destination).
+When the SCID field is a <tt>null</tt> value, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames containing any SCID with a "Source-or-Destination" field of 0 (indicating source).
+When the MAPID field is a valid integer, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames with that MAPID.
+When the MAPID field is a <tt>null</tt> value, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames with any MAPID.
+This corresponds with the CDDL rule <tt>sdlp-uslp-gmapid</tt> in <xref target="fig-msg-uln-sdlp"/>.
+          </t>
+          <t>
+The registry of SCID numbers is maintained by SANA <xref target="SANA-SCID"/>, while the VCID and MAPID numbers are all entity- or mission-specific.
+          </t>
+          <t>
+The SDLP-related parameters are listed below and correspond with the CDDL of <xref target="fig-msg-uln-sdlp"/>.
           </t>
           <dl>
-            <dt>CCSDS GSCID:</dt>
+            <dt>SDLP SAP List:</dt>
             <dd>
-This pair uses key 6 and value type <tt>ccsds-gscid</tt> indicating the Transfer Frame Version Number and Spacecraft Identifier (SCID) number of the advertising node in the CCSDS ecosystem.
-Together these two numbers compose the derived Global SCID (GSCID), but they are represented in SAND as separate values.
-The registry of SCID numbers is maintained by SANA <xref target="SANA-SCID"/>.
-If this parameter is absent then other means of determining an associated GSCID are needed, or when the advertising node only uses the data frame GSCID as the source entity.
+This pair uses key 6 and value type <tt>sdlp-sap-ctr</tt> containing separate SAP addresses of each packet service on the ULN through which the advertising node is reachable.
+If this parameter is absent the node <bcp14>SHALL</bcp14> be treated as not having a specific SAP address on the ULN.
             </dd>
           </dl>
           <figure anchor="fig-msg-uln-sdlp">
             <name>SDLP Termination Point Parameters CDDL</name>
             <sourcecode type="cddl"><![CDATA[
-; CCSDS GSCID
+; SDLP SAP List
 $$uln-grp //= (
-    6: ccsds-gscid
+    6: sdlp-sap-ctr
 )
-ccsds-gscid = [
-    ; Transfer frame version number
-    version: 1..4,
-    ; Spacecraft identifier
-    scid: uint
+sdlp-sap-ctr = [+ $sdlp-sap-address]
+sdlp-sap-address = sdlp-aos-gvcid / sdlp-uslp-gmapid
+
+; VCP over AOS addressed by GVCID
+sdlp-aos-gvcid = [
+    tfvn: 2,
+    scid: (0..0x3FF) / null,
+    vcid: sdlp-vcid
 ]
+; MAPP or VCP over USLP addressed by GMAPID
+; or GVCID when mapid is null
+sdlp-uslp-gmapid = [
+    tfvn: 4,
+    scid: (0..0xFFFF) / null,
+    vcid: sdlp-vcid,
+    mapid: sdlp-mapid / null
+]
+sdlp-vcid = 0..63
+sdlp-mapid = 0..15
 ]]></sourcecode>
           </figure>
         </section>
@@ -1839,73 +1896,6 @@ If multiple values are present in IP Address List for a CL it is an implementati
 One possible algorithm to handle multiple network addresses for the same service is Happy Eyeballs <xref target="RFC8305"/>, but details are likely to be CL-type-specific.
           </t>
         </section>
-        <section anchor="sec-msg-cl-ccsds">
-          <name>SDLP-Related CL Parameters</name>
-          <t>
-The following are CL parameters common to CCSDS data links as part of fully specified CL types.
-A parameter being present in this section does not imply that it is relevant to all CL types; each CL type defines the parameters which are applicable to it.
-These parameters are in addition to ULN TP information defined in <xref target="sec-msg-uln-sdlp"/> to construct global identifiers in the data plane.
-          </t>
-          <t>
-Within this document, the term "AOS-SDLP" is used to mean the Virtual Channel Packet (VCP) service of the Advanced Orbiting Systems SDLP (AOS-SDLP) <xref target="CCSDS-AOS"/>.
-Within this document, the term "USLP" is used to mean the Multiplexer Access Point Packet (MAPP) service or VCP service of the Unified Space Data Link Protocol (USLP) <xref target="CCSDS-USLP"/>.
-Other services provided by those data link entities are not used here.
-          </t>
-          <dl>
-            <dt>SCID Source-or-Destination:</dt>
-            <dd>
-              <t>
-This pair uses key 10 and value type <tt>uint</tt> containing an enumerated value from the following list.
-              </t>
-              <dl>
-                <dt>SOURCE (0):</dt>
-                <dd>This means that USLP frames will be accepted when they contain a "Source-or-Destination" field of 0 (<em>i.e.</em>, the frame identifies SCID of the source).</dd>
-                <dt>DESTINATION (1):</dt>
-                <dd>This means that USLP frames will be accepted when they contain a "Source-or-Destination" field of 1 (<em>i.e.</em>, the frame identifies SCID of the destination).</dd>
-              </dl>
-              <t>
-If this parameter is absent for a CL type which uses an SCID, the CL instance <bcp14>SHALL</bcp14> be treated as if it will accept packets with DESTINATION mode.
-<cref>Is there a good CCSDS reference for which mode is more "default" in operations? The SOURCE mode seems to be more related to broadcast messaging.</cref>
-              </t>
-            </dd>
-            <dt>VCID List:</dt>
-            <dd>
-This pair uses key 11 and value type of an array of <tt>uint</tt>, each with a valid range between 0 and 64 inclusive.
-Each integer represents an AOS-SDLP or USLP Virtual Channel Identifier (VCID) to which the CL is bound in order to receive traffic.
-If this parameter is absent for a CL type which uses a VCID, the CL instance <bcp14>SHALL</bcp14> be treated as if it will accept on any virtual channel.
-            </dd>
-            <dt>MAPID List:</dt>
-            <dd>
-This pair uses key 12 and value type of an array of <tt>uint</tt>, each with a valid range between 0 and 16 inclusive.
-Each integer represents a USLP Multiplexer Access Point Identifier (MAPID) to which the CL is bound in order to receive traffic.
-If this parameter is absent for a CL type which uses a MAPID, the CL instance <bcp14>SHALL</bcp14> be treated as if it will accept on any access point.
-            </dd>
-          </dl>
-          <figure anchor="fig-msg-cl-ccsds">
-            <name>SDLP-Related CL Parameters CDDL</name>
-            <sourcecode type="cddl"><![CDATA[
-; USLP frame SCID use
-$$cl-common-grp //= (
-    10: &(
-        SOURCE: 0,
-        DESTINATION: 1
-    )
-)
-
-; SDLP VCID
-$$cl-common-grp //= (
-    11: [+ ccsds-vcid]
-)
-ccsds-vcid = 0..64
-
-; SDLP MAPID
-$$cl-common-grp //= (
-    12: [+ ccsds-mapid],
-)
-ccsds-mapid = 0..16
-]]></sourcecode>
-          </figure>
-        </section>
         <section>
           <name>CL Types and Type-Specific Parameters</name>
           <t>
@@ -2089,7 +2079,7 @@ $$cl-udpclv2-grp //= (
         <section anchor="sec-msg-cl-type-ltpcl">
           <name>LTPCL Over UDP or EPP</name>
           <t>
-The CL types defined in this section are variations of using the Licklider Transport Protocol (LTP) <xref target="RFC5326"/> to transport as a convergence layer protocol.
+The CL types defined in this section are variations of using the Licklider Transport Protocol (LTP) <xref target="RFC5326"/> under a convergence layer protocol.
 Because SAND code points are fully specified, full CL protocol stacks are registered as CL types in this section as shown in <xref target="fig-msg-cl-type-ltpcl"/>.
           </t>
           <figure anchor="fig-msg-cl-type-ltpcl">
@@ -2102,7 +2092,7 @@ Because SAND code points are fully specified, full CL protocol stacks are regist
 +-------------------------------------+
 |                 LTP                 |
 +-------------+-----------------------+
-|    UDP      |       EPP             |
+|    UDP      |          EPP          |
 +------+------+----------+------------+
 |      |      |   VCP    | MAPP | VCP |
 | IPv4 | IPv6 |~~~~~~~~~~|~~~~~~~~~~~~|
@@ -2156,36 +2146,11 @@ The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the 
           </dl>
           <t>
 The use of CCSDS EPP as an LTP segment transport, using EPP Protocol Identifier code point 1, is defined in Appendix&nbsp;B2 of <xref target="CCSDS-LTP"/>.
-The combination of BP over LTP over EPP over AOS-SDLP <bcp14>SHALL</bcp14> be identified by code point 7.
-This LTP/EPP/AOS type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
+The combination of BP over LTP over EPP <bcp14>SHALL</bcp14> be identified by code point 7.
+This CL type relies on the <xref target="sec-msg-uln-sdlp">SDLP-related ULN parameters</xref> of its parent Termination Point to identify the specific packet service(s) used to convey EPP PDUs.
+This LTP/EPP type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
-            <dt>VCID List:</dt>
-            <dd>
-This indicates which VCIDs on the associated SCID on which the LTP Engine is listening.
-            </dd>
-            <dt>Roles:</dt>
-            <dd>
-The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the node can function as LTP session sender (flag "sender"), session receiver (flag "receiver"), or both.
-            </dd>
-          </dl>
-          <t>
-The combination of BP over LTP over EPP over USLP <bcp14>SHALL</bcp14> be identified by code point 8.
-This LTP/EPP/USLP type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
-          </t>
-          <dl>
-            <dt>SCID Source-or-Destination:</dt>
-            <dd>
-This indicates how the SCID from the parent termination point is used in data link headers.
-            </dd>
-            <dt>VCID List:</dt>
-            <dd>
-This indicates which VCIDs on the associated SCID on which the LTP Engine is listening.
-            </dd>
-            <dt>MAPID List:</dt>
-            <dd>
-This indicates which MAPIDs on the associated VCID on which the LTP Engine is listening.
-            </dd>
             <dt>Roles:</dt>
             <dd>
 The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the node can function as LTP session sender (flag "sender"), session receiver (flag "receiver"), or both.
@@ -2220,7 +2185,7 @@ If this parameter is absent only the BPv7 default CSID 5 is assumed.
             <name>LTPCL Parameters CDDL</name>
             <sourcecode type="cddl"><![CDATA[
 $cl-recv /= {
-    cl-base<(3/7/8)>,
+    cl-base<(3/7)>,
     * $$cl-ltp-grp
 }
 
@@ -2316,11 +2281,12 @@ btpu-hint = 0x00 .. 0x7F
 ]]></sourcecode>
           </figure>
         </section>
-        <section anchor="sec-msg-cl-type-epp">
-          <name>EPPCL Over SDLP</name>
+        <section anchor="sec-msg-cl-type-eppcl">
+          <name>EPPCL</name>
           <t>
-The CL types defined in this section are variations of using the CCSDS Encapsulation Packet Protocol (EPP) <xref target="CCSDS-EPP"/> as a simple convergence layer, having the existing EPP Protocol Identifier code point 4 <xref target="CCSDS-BPv7"/> <xref target="CCSDS-BPv7-OB"/>, framed in one of the SDLP types.
+This CL type uses the CCSDS EPP <xref target="CCSDS-EPP"/> as a direct BP PDU transport using the existing EPP Protocol Identifier code point 4 <xref target="CCSDS-BPv7"/> <xref target="CCSDS-BPv7-OB"/>.
 The EPP uses have no other options, encoded parameters, or aggregations, so the diagram of <xref target="fig-msg-cl-type-eppcl"/> does not include an explicit "EPPCL" layer.
+This CL type relies on the <xref target="sec-msg-uln-sdlp">SDLP-related ULN parameters</xref> of its parent Termination Point to identify the specific packet service(s) used to convey EPP PDUs.
           </t>
           <figure anchor="fig-msg-cl-type-eppcl">
             <name>EPPCL protocol stacks</name>
@@ -2340,53 +2306,26 @@ The EPP uses have no other options, encoded parameters, or aggregations, so the 
 Because CL Type code points are fully specified, the full CL protocol stacks registered by this specification are the following.
           </t>
           <t>
-The EPPCL using EPP over AOS-SDLP <bcp14>SHALL</bcp14> be identified by code point 5.
+The EPPCL using EPP <bcp14>SHALL</bcp14> be identified by code point 5.
 This CL type use the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
-            <dt>VCID List:</dt>
-            <dd>
-This indicates which VCIDs on the associated SCID on which the entity is sending or receiving.
-            </dd>
             <dt>Roles:</dt>
             <dd>
 The Roles parameter <bcp14>SHALL</bcp14> indicate whether the EPP entity on the node can function as packet sender (flag "sender"), packet receiver (flag "receiver"), or both.
             </dd>
           </dl>
           <t>
-The EPPCL using EPP over USLP <bcp14>SHALL</bcp14> be identified by code point 6.
-This CL type use the following CL common parameters from <xref target="tab-iana-cl-param"/>.
-          </t>
-          <dl>
-            <dt>SCID Source-or-Destination:</dt>
-            <dd>
-This indicates how the SCID from the parent termination point is used in data link headers.
-            </dd>
-            <dt>VCID List:</dt>
-            <dd>
-This indicates which VCIDs on the associated SCID on which the entity is sending or receiving.
-            </dd>
-            <dt>MAPID List:</dt>
-            <dd>
-This indicates which MAPIDs on the associated VCID on which the entity is sending or receiving.
-            </dd>
-            <dt>Roles:</dt>
-            <dd>
-The Roles parameter <bcp14>SHALL</bcp14> indicate whether the EPP entity on the node can function as packet sender (flag "sender"), packet receiver (flag "receiver"), or both.
-            </dd>
-          </dl>
-          <t>
-These CL types do not make use of any of the <xref target="sec-msg-cl-ip">IP-related parameters</xref> or the Transport Security Required parameter.
 Any additional data-link-related parameters or security indications are exchanged outside of BP SAND.
           </t>
           <t>
-This document specifies no CL-specific parameters, which corresponds with the CDDL of <xref target="fig-cl-type-epp"/>.
+This document specifies no CL-specific parameters, which corresponds with the CDDL of <xref target="fig-cl-type-eppcl"/>.
           </t>
-          <figure anchor="fig-cl-type-epp">
+          <figure anchor="fig-cl-type-eppcl">
             <name>EPPCL Parameters CDDL</name>
             <sourcecode type="cddl"><![CDATA[
 $cl-recv /= {
-    cl-base<(5/6)>,
+    cl-base<5>,
     * $$cl-epp-grp,
 }
 ]]></sourcecode>
@@ -3381,7 +3320,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             </tr>
             <tr>
               <td>6</td>
-              <td>CCSDS GSCID</td>
+              <td>SDLP Channel List</td>
               <td><xref target="sec-msg-uln-sdlp"/> of [This specification]</td>
             </tr>
             <tr>
@@ -3534,22 +3473,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
               <td><xref target="sec-msg-cl-ip"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>10</td>
-              <td>SCID Source-or-Destination</td>
-              <td><xref target="sec-msg-cl-ccsds"/> of [This specification]</td>
-            </tr>
-            <tr>
-              <td>11</td>
-              <td>VCID List</td>
-              <td><xref target="sec-msg-cl-ccsds"/> of [This specification]</td>
-            </tr>
-            <tr>
-              <td>12</td>
-              <td>MAPID List</td>
-              <td><xref target="sec-msg-cl-ccsds"/> of [This specification]</td>
-            </tr>
-            <tr>
-              <td>14 to 32511</td>
+              <td>10 to 32511</td>
               <td>unassigned</td>
               <td></td>
             </tr>
@@ -3615,23 +3539,23 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             </tr>
             <tr>
               <td>5</td>
-              <td>EPP over AOS-SDLP</td>
-              <td><xref target="sec-msg-cl-type-epp"/> of [This specification]</td>
+              <td>EPPCL</td>
+              <td><xref target="sec-msg-cl-type-eppcl"/> of [This specification]</td>
             </tr>
             <tr>
               <td>6</td>
-              <td>EPP over USLP</td>
-              <td><xref target="sec-msg-cl-type-epp"/> of [This specification]</td>
+              <td>unassigned</td>
+              <td/>
             </tr>
             <tr>
               <td>7</td>
-              <td>LTPCL over EPP over AOS-SDLP</td>
+              <td>LTPCL over EPP</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
               <td>8</td>
-              <td>LTPCL over EPP over USLP</td>
-              <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
+              <td>unassigned</td>
+              <td/>
             </tr>
             <tr>
               <td>9</td>
@@ -3703,19 +3627,19 @@ Specifications of new type-specific parameters need to define the associated CL 
               <td><xref target="sec-msg-cl-type-udpclv2"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>3,7,8</td>
+              <td>3,7</td>
               <td>-1</td>
               <td>Engine ID</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>3,7,8</td>
+              <td>3,7</td>
               <td>-2</td>
               <td>Extension Support</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
             </tr>
             <tr>
-              <td>3,7,8</td>
+              <td>3,7</td>
               <td>-3</td>
               <td>Client Service ID Support</td>
               <td><xref target="sec-msg-cl-type-ltpcl"/> of [This specification]</td>
@@ -4022,7 +3946,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             <date/>
           </front>
         </reference>
-        <reference anchor="CCSDS-BPv6" target="https://ccsds.org/Pubs/734x2b1.pdf">
+        <reference anchor="CCSDS-BPv6" target="https://ccsds.org/publications/bluebooks/entry/3164/">
           <front>
             <title>CCSDS Bundle Protocol Specification</title>
             <seriesInfo name="CCSDS" value="734.2-B-1"/>
@@ -4032,17 +3956,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             <date month="September" year="2015"/>
           </front>
         </reference>
-        <reference anchor="CCSDS-BPv7-OB" target="https://ccsds.org/publications/orangebooks/entry/4218/">
-          <front>
-            <title>CCSDS Bundle Protocol Specification (Experimental)</title>
-            <seriesInfo name="CCSDS" value="734.20-O-1"/>
-            <author>
-              <organization>Consultative Committee for Space Data Systems</organization>
-            </author>
-            <date month="April" year="2025"/>
-          </front>
-        </reference>
-        <reference anchor="CCSDS-BPv7" target="TBA">
+        <reference anchor="CCSDS-BPv7" target="">
           <front>
             <title>CCSDS Bundle Protocol Specification</title>
             <seriesInfo name="CCSDS" value="TBA"/>
@@ -4091,7 +4005,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             <date month="October" year="2025"/>
           </front>
         </reference>
-        <reference anchor="CCSDS-SABR" target="https://public.ccsds.org/Pubs/734x3b1.pdf">
+        <reference anchor="CCSDS-SABR" target="https://ccsds.org/publications/bluebooks/entry/3167/">
           <front>
             <title>Schedule-Aware Bundle Routing</title>
             <seriesInfo name="CCSDS" value="734.3-B-1"/>
@@ -4146,13 +4060,23 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
             <date month="September" year="2015"/>
           </front>
         </reference>
+        <reference anchor="CCSDS-BPv7-OB" target="https://ccsds.org/publications/orangebooks/entry/4218/">
+          <front>
+            <title>CCSDS Bundle Protocol Specification (Experimental)</title>
+            <seriesInfo name="CCSDS" value="734.20-O-1"/>
+            <author>
+              <organization>Consultative Committee for Space Data Systems</organization>
+            </author>
+            <date month="April" year="2025"/>
+          </front>
+        </reference>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.826.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.1256.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.2131.xml"/>
-        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.2474.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3444.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3552.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.3971.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4003.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4193.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4632.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4838.xml"/>
@@ -4162,6 +4086,7 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.5444.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.5706.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.6130.xml"/>
+        <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.6763.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.7020.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.7942.xml"/>
         <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8085.xml"/>
