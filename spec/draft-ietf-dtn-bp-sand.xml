@@ -1969,8 +1969,8 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 1.
 |    TLS (opt.)   |
 +-----------------+
 |       TCP       |
-+--------+--------+
-|  IPv4  |  IPv6  |
++--------+--------+    ULN TP MTU
+|  IPv4  |  IPv6  | <- applies here
 +--------+--------+
 ]]></artwork>
           </figure>
@@ -2064,8 +2064,8 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 2.
 |   DTLS (opt.)   |
 +-----------------+
 |       UDP       |
-+--------+--------+
-|  IPv4  |  IPv6  |
++--------+--------+    ULN TP MTU
+|  IPv4  |  IPv6  | <- applies here
 +--------+--------+
 ]]></artwork>
           </figure>
@@ -2145,8 +2145,8 @@ Because SAND code points are fully specified, full CL protocol stacks are regist
 |    UDP      |          EPP          |
 +------+------+----------+------------+
 |      |      |   VCP    | MAPP | VCP |
-| IPv4 | IPv6 |~~~~~~~~~~|~~~~~~~~~~~~|
-|      |      | AOS-SDLP |    USLP    |
+| IPv4 | IPv6 |~~~~~~~~~~|~~~~~~~~~~~~|    ULN TP MTU
+|      |      | AOS-SDLP |    USLP    | <- applies here
 +------+------+----------+------------+
 ]]></artwork>
           </figure>
@@ -2269,16 +2269,17 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 4.
 |          BTPU         |
 +-----------------------+
 | 802.1AE MACsec (opt.) |
-+-----------------------+
-|   802.1Q VLAN (opt.)  |
++-----------------------+    ULN TP MTU
+|   802.1Q VLAN (opt.)  | <- applies here
 +-----------------------+
 |      Ethernet II      |
 +-----------------------+
 ]]></artwork>
           </figure>
           <t>
-When this CL type is present, its parent TP instance <bcp14>SHALL</bcp14> contain at least a MAC Address List parameter.
-The parent TP instance <bcp14>MAY</bcp14> contain a MAC VLAN ID parameter to indicate that the frames associated with this binding use a VLAN tag.
+When this CL type is present, its parent TP <bcp14>SHALL</bcp14> contain at least a MAC Address List parameter.
+The parent TP <bcp14>MAY</bcp14> contain a MAC VLAN ID parameter to indicate that the frames associated with this binding use a VLAN tag.
+In order to be compatible with existing implementations and expectations, the parent TP Local MTU parameter <bcp14>SHALL</bcp14> apply to the payload of the Ethernet frame and not the full Ethernet PDU.
           </t>
           <t>
 This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
@@ -2347,8 +2348,8 @@ This CL type relies on the <xref target="sec-msg-uln-sdlp">SDLP-related ULN para
 |          EPP           |
 +-----------+------------+
 |    VCP    | MAPP | VCP |
-|~~~~~~~~~~~|~~~~~~~~~~~~|
-|  AOS-SDLP |    USLP    |
+|~~~~~~~~~~~|~~~~~~~~~~~~|    ULN TP MTU
+|  AOS-SDLP |    USLP    | <- applies here
 +-----------+------------+
 ]]></artwork>
           </figure>
@@ -2394,8 +2395,8 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 9.
 |        BPv7       |
 +-------------------+
 |        BIBE       |
-+-------------------+
-| BPv7 (opt. BPSec) |
++-------------------+    ULN TP MTU
+| BPv7 (opt. BPSec) | <- applies here
 +-------------------+
 ]]></artwork>
           </figure>
@@ -2440,8 +2441,8 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 254.
 |     TCPCLv3     |
 +-----------------+
 |       TCP       |
-+--------+--------+
-|  IPv4  |  IPv6  |
++--------+--------+    ULN TP MTU
+|  IPv4  |  IPv6  | <- applies here
 +--------+--------+
 ]]></artwork>
           </figure>
@@ -2477,8 +2478,8 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 255.
 |      UDPCL      |
 +-----------------+
 |       UDP       |
-+--------+--------+
-|  IPv4  |  IPv6  |
++--------+--------+    ULN TP MTU
+|  IPv4  |  IPv6  | <- applies here
 +--------+--------+
 ]]></artwork>
           </figure>
