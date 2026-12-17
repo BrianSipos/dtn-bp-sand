@@ -1152,7 +1152,7 @@ This is accomplished by using one or all of the following as needed on each ULN 
           <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv4 multicast or unicast destination, as defined in <xref target="sec-transport-zc-ip"/>.</li>
           <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv6 multicast or unicast destination, as defined in <xref target="sec-transport-zc-ip"/>.</li>
           <li>Sending with <xref target="sec-msg-cl-type-btpuoe">BTPU over Ethernet (BTPUoE)</xref> to a multicast or unicast destination, as defined in <xref target="sec-transport-zc-enet"/>.</li>
-          <li>Sending with <xref target="sec-msg-cl-type-eppcl">EPPCL</xref> using a specific SAP address, which can be a broadcast using the local SCID.</li>
+          <li>Sending with <xref target="sec-msg-cl-type-eppcl">EPPCL</xref> using a specific SAP address, which can be a broadcast using the local SCID, as defined in <xref target="sec-transport-zc-sdlp"/>.</li>
         </ul>
         <t>
 There is also the possibility of using one of the CCSDS space data link protocols in a broadcast mode over a specific virtual channel, but there is no well-known VCID reserved by SANA for this purpose.
