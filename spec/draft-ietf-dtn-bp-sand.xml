@@ -514,7 +514,8 @@ Where the NHDP is concerned with IP routers discovering reachable IP neighbors a
         </t>
         <t>
 A node participating in the SAND protocol is expected to use lower-layer discovery mechanisms as necessary to enroll in a local network, obtain network-layer address(es) and parameters, and possibly discover network-layer neighbor nodes and routers.
-This might involve the use of IPv4 Internet Router Discovery Protocol (IRDP) <xref target="RFC1256"/> or IPv6 Secure Neighbor Discovery Protocol (SEND) <xref target="RFC3971"/> <xref target="RFC4861"/> to determine IP neighbors, the Dynamic Host Configuration Protocol (DHCP) <xref target="RFC2131"/> <xref target="RFC8415"/> to assign addresses and network-level parameters, or the Dynamic Link Exchange Protocol (DLEP) <xref target="RFC8175"/> to discover connectivity and specific IP neighbor nodes.
+For IP technology this might involve the use of IPv4 Internet Router Discovery Protocol (IRDP) <xref target="RFC1256"/> or IPv6 Secure Neighbor Discovery Protocol (SEND) <xref target="RFC3971"/> <xref target="RFC4861"/> to determine IP neighbors, the Dynamic Host Configuration Protocol (DHCP) <xref target="RFC2131"/> <xref target="RFC8415"/> to assign addresses and network-level parameters, or the Dynamic Link Exchange Protocol (DLEP) <xref target="RFC8175"/> to discover connectivity and specific IP neighbor nodes.
+For SDLP technology this might involve the use of Proximity-1 hailing <xref target="CCSDS-PROX1"/> or the Space Communications Session Control protocol <xref target="CCSDS-SCSC"/>.
         </t>
         <t>
 The robust and delay-tolerant protocol in this document is also compatible with the DNS-Based Service Discovery (DNS-SD) <xref target="RFC6763"/> of BP routers by edge nodes <xref target="I-D.sipos-dtn-edge-zeroconf"/>.
@@ -2885,7 +2886,7 @@ The node <bcp14>SHOULD</bcp14> include a Local Topology Advertisement message co
       <section anchor="sec-mode-targeted-hello">
         <name>Targeted Hello</name>
         <t>
-When a node is informed by some lower-level discovery mechanism that a specific peer is reachable via a lower-layer unicast destination address, it <bcp14>SHOULD</bcp14> send a Targeted Hello message set with a Hop Limit of 1 to that destination.
+When a node is informed by some lower-level discovery mechanism that a specific ULN peer is reachable via a lower-layer unicast destination address, it <bcp14>SHOULD</bcp14> send a Targeted Hello message set with a Hop Limit of 1 to that ULN destination.
 If the lower-layer discovery mechanism identifies a <xref target="sec-msg-cl-type">CL Type and any needed CL and ULN parameters</xref>, the discovering node <bcp14>SHOULD</bcp14> use that CL for transport.
 Otherwise if the associated ULN technology supports one of the <xref format="title" target="sec-transport-zc"/>, the discovering node <bcp14>SHALL</bcp14> use that CL type with the peer's ULN address as destination.
         </t>
@@ -2894,7 +2895,7 @@ This message set contains the same messages and data as the <xref format="title"
         </t>
         <t>
 One example of this mode is a local DLEP session indicating an IP address for a new IP-layer peer, and the discovering node then probing that potential participating node with an unsolicited hello via UDPCLv2.
-Another example is a lower-layer SDLP link discovery mechanism indicating the SAP address for a new SDLP-layer peer, and the discovering node probing that potential participating node with an unsolicited hello via EPPCL.
+Another example is a Proximity-1 hailing service indicating a SAP address for a new SDLP-layer peer, and the discovering node probing that potential participating node with an unsolicited hello via EPPCL.
         </t>
       </section>
       <section anchor="sec-mode-solicited">
@@ -4159,6 +4160,26 @@ Expert(s) are encouraged to be biased towards approving registrations unless the
               <organization>Consultative Committee for Space Data Systems</organization>
             </author>
             <date month="September" year="2015"/>
+          </front>
+        </reference>
+        <reference anchor="CCSDS-PROX1" target="https://ccsds.org/publications/greenbooks/entry/3278/">
+          <front>
+            <title>Proximity-1 Space Link Protocol—Rationale, Architecture, and Scenarios</title>
+            <seriesInfo name="CCSDS" value="210.0-G-2"/>
+            <author>
+              <organization>Consultative Committee for Space Data Systems</organization>
+            </author>
+            <date month="December" year="2013"/>
+          </front>
+        </reference>
+        <reference anchor="CCSDS-SCSC" target="">
+          <front>
+            <title>Space Communications Session Control</title>
+            <seriesInfo name="CCSDS" value="235.1-R.1"/>
+            <author>
+              <organization>Consultative Committee for Space Data Systems</organization>
+            </author>
+            <date month="May" year="2026"/>
           </front>
         </reference>
         <reference anchor="CCSDS-BPv7-OB" target="https://ccsds.org/publications/orangebooks/entry/4218/">
