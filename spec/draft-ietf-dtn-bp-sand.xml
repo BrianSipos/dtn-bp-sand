@@ -61,7 +61,7 @@ It also would require allocation of well-known UDP port number and IP multicast 
       <t>
 To mitigate the need for manual parameter discovery and configuration, an online neighborhood discovery protocol can be used, and such a protocol is defined in this document.
 The Secure Advertisement and Neighborhood Discovery (SAND) protocol operates at and above the BP-layer, as shown in <xref target="fig-dtn-ip-stack"/>, which insulates it from strict dependence on any specific CL for its message transport and allows the use of Bundle Protocol Security (BPSec) for message security.
-The full protocol stack of this document uses the UDP Convergence Layer (UDPCL) version 2 <xref target="I-D.ietf-dtn-udpcl"/> as a <xref target="sec-transport-cls">zero-configuration default</xref> for its any-source multicast (ASM) capability but SAND could be, and is expected to be, used over other CL types (to include unicast transports, see <xref target="sec-protocol-uln"/>) which might be informed by lower-layer discovery protocols (see <xref target="sec-protocol-discovery"/>).
+The full protocol stack of this document uses the UDP Convergence Layer (UDPCL) version 2 <xref target="I-D.ietf-dtn-udpcl"/> as a <xref target="sec-transport-zc">zero-configuration default</xref> for its any-source multicast (ASM) capability but SAND could be, and is expected to be, used over other CL types (to include unicast transports, see <xref target="sec-protocol-uln"/>) which might be informed by lower-layer discovery protocols (see <xref target="sec-protocol-discovery"/>).
       </t>
       <figure anchor="fig-dtn-ip-stack">
         <name>The Locations of SAND and BP above the Internet Protocol Stack</name>
@@ -267,7 +267,7 @@ Other use cases might be supported by or enhanced by SAND and are left to other 
           <name>Zero-Configuration Neighbor Discovery</name>
           <t>
 This case is the simplest to explain, to discover enough information about BP neighbors to forward to them and receive from them without any prior in-band configuration needed.
-It relies on a critical assumption about its operating environment: that nodes are listening on multicast group destinations for one or more default convergence layer (see <xref target="sec-transport-cls"/>) which is reachable from each advertising node through some shared medium.
+It relies on a critical assumption about its operating environment: that nodes are listening on multicast group destinations for one or more default convergence layer (see <xref target="sec-transport-zc"/>) which is reachable from each advertising node through some shared medium.
           </t>
           <t>
 Given that assumption, any SAND participant can (periodically or based on link status events, see <xref target="sec-ops-when"/>) advertise itself to and/or solicit from potential neighbors using the well-known BP <xref target="sec-iana-well-known-imc">group destination</xref> and the lower-layer multicast group.
@@ -1142,34 +1142,35 @@ The timestamp comparison <bcp14>SHALL</bcp14> be based on ordering of the DTN Ti
 Ignoring a superseded message <bcp14>SHALL NOT</bcp14> be considered a failure of processing the message, its containing ADU, or its containing bundle.
         </t>
       </section>
-      <section anchor="sec-transport-cls">
+      <section anchor="sec-transport-zc">
         <name>Zero-Configuration Convergence Layers</name>
         <t>
 Part of the ability of the SAND to be a <em>discovery</em> protocol is the need for initial authenticated messaging without any pre-configuration of any participating node.
-This is accomplished by using one or all of the following as needed on each ULN termination point:
+This is accomplished by using one or all of the following as needed on each ULN local termination point:
         </t>
         <ul>
-          <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv4 multicast destination</li>
-          <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv6 multicast destination.</li>
-          <li>Sending with <xref target="sec-msg-cl-type-btpuoe">BTPU over Ethernet</xref> to a multicast destination.</li>
+          <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv4 multicast or unicast destination, as defined in <xref target="sec-transport-zc-ip"/>.</li>
+          <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv6 multicast or unicast destination, as defined in <xref target="sec-transport-zc-ip"/>.</li>
+          <li>Sending with <xref target="sec-msg-cl-type-btpuoe">BTPU over Ethernet (BTPUoE)</xref> to a multicast or unicast destination, as defined in <xref target="sec-transport-zc-enet"/>.</li>
+          <li>Sending with <xref target="sec-msg-cl-type-eppcl">EPPCL</xref> using a specific SAP address, which can be a broadcast using the local SCID.</li>
         </ul>
         <t>
 There is also the possibility of using one of the CCSDS space data link protocols in a broadcast mode over a specific virtual channel, but there is no well-known VCID reserved by SANA for this purpose.
 All participating nodes would need to have prior agreement about which VCID to use for this service, so this strategy is not truly zero-configuration.
         </t>
-        <section>
+        <section anchor="sec-transport-zc-ip">
           <name>IP Multicast Forwarding</name>
           <t>
 All SAND-participating nodes <bcp14>SHALL</bcp14> listen for UDPCL packets on default port 4556 (defined in <xref section="6.2" target="I-D.ietf-dtn-udpcl"/>) and by joining IP multicast group(s) defined in <xref section="6.1" target="I-D.ietf-dtn-udpcl"/> on all local termination points on which the entity has an IP address and over which the entity is participating in discovery.
 Nodes <bcp14>MAY</bcp14> listen for UDPCL packets destined for other (unicast) addresses and/or on other ports as needed.
           </t>
           <t>
-When sending SAND Bundles over an IP-based ULN to a group destination (see <xref target="sec-mode"/>), participating nodes will use this default UDPCL with an IP multicast configuration.
+When sending unsolicited SAND Bundles over an IP-based ULN to a group destination (see <xref target="sec-mode"/>), advertising nodes <bcp14>SHALL</bcp14> use this default UDPCL with an IP multicast configuration.
 Because a multicast destination is used, the advertising node <bcp14>MAY</bcp14> need to condition certain UDP and IP parameters based on a specific ULN termination point to send from.
 The means by which an entity does this is implementation specific.
           </t>
           <t>
-To send bundles using the UDPCL on a specific local termination point:
+To send bundles using the UDPCL on a specific local termination point, given an optional destination IP address:
           </t>
           <ul>
             <li>
@@ -1202,39 +1203,61 @@ The advertising node <bcp14>SHALL</bcp14> use CL segmentation as necessary to ad
             </li>
           </ul>
         </section>
-        <section>
+        <section anchor="sec-transport-zc-enet">
           <name>Ethernet Multicast Forwarding</name>
           <t>
 All SAND-participating nodes <bcp14>MAY</bcp14> listen for BTPU messages on default ethertype by joining multicast group defined in <xref section="4.2.1" target="I-D.ek-dtn-ethernet"/> on all local termination points over which the entity is participating in discovery.
           </t>
           <t>
-When sending SAND Bundles over an Ethernet-only ULN to a group destination (see <xref target="sec-mode"/>), participating nodes will use this default BTPU over Ethernet with a MAC multicast configuration.
+When sending unsolicited SAND Bundles over an Ethernet-only ULN to a group destination (see <xref target="sec-mode"/>), advertising nodes <bcp14>SHALL</bcp14> use this default BTPUoE with a MAC multicast configuration.
 Because a multicast destination is used, the advertising node <bcp14>MAY</bcp14> need to condition certain Ethernet parameters based on a specific ULN termination point to send from.
 The means by which an entity does this is implementation specific.
           </t>
           <t>
-To send bundles using BTPU over Ethernet on a specific local termination point:
+To send bundles using BTPUoE on a specific local termination point, given an optional destination MAC address:
           </t>
           <ul>
             <li>
-An implementation-defined Redundancy Factor <bcp14>SHALL</bcp14> be used based on the specific ULN or termination point.
+An implementation-defined message duplication <bcp14>SHALL</bcp14> be used based on the specific ULN or termination point.
             </li>
             <li>
               <t>
 If a specific destination MAC address is given that <bcp14>SHALL</bcp14> be used as its destination.
               </t>
               <t>
-Otherwise, if the termination point has an assigned Ethernet MAC address, a BTPU over Ethernet transfer <bcp14>SHALL</bcp14> be sent using the Ethernet multicast address for "All BP Nodes" as its destination.
+Otherwise, if the termination point has an assigned Ethernet MAC address, a BTPUoE transfer <bcp14>SHALL</bcp14> be sent using the Ethernet multicast address for "All BP Nodes" as its destination.
               </t>
             </li>
             <li>
 A corresponding local MAC address for the termination point <bcp14>SHALL</bcp14> be used as its source.
             </li>
             <li>
-Unless there is additional configuration available, the link MTU <bcp14>SHALL</bcp14> be assumed to be the path MTU for all nodes on that IP network.
+Unless there is additional configuration available, the link MTU <bcp14>SHALL</bcp14> be assumed to be the path MTU for all nodes on that MAC domain.
 The advertising node <bcp14>SHALL</bcp14> use CL segmentation as necessary to adapt the transfer size to the path MTU.
             </li>
           </ul>
+        </section>
+        <section anchor="sec-transport-zc-sdlp">
+          <name>SDLP Broadcast Forwarding</name>
+          <t>
+All SAND-participating nodes <bcp14>MAY</bcp14> listen for EPPCL transfers within SDLP frames having arbitrary source SCID numbers on any or all local termination points on which the entity has an SDLP SAP address and over which the entity is participating in discovery.
+          </t>
+          <t>
+When sending unsolicited SAND Bundles over an SDLP-based ULN using a given SAP address, advertising nodes <bcp14>SHALL</bcp14> use this default EPPCL, which uses no other parameters.
+When a source SCID is used for broadcast, the advertising node <bcp14>MAY</bcp14> need to condition certain SDLP parameters based on a specific ULN termination point to send from.
+The means by which an entity does this is implementation specific.
+          </t>
+          <t>
+When using AOS-SDLP to broadcast, the local SCID <bcp14>SHALL</bcp14> be used in the frame.
+When using USLP to broadcast, the local SCID with a "Source-or-Destination" field of 0 <bcp14>SHALL</bcp14> be used in the frame.
+The remainder of the SAP address (the specific TFVN, VCID, and possibly MAPID to use) need to be determined by implementation-specific means or lower-layer discovery.
+<cref>what about broadcast from Earth stations without SCID? Is that an option?</cref>
+          </t>
+          <t>
+There is not a strict relationship between EPP packet size and SDLP frame size, so the link MTU is not considered for this use of EPPCL.
+It is an implementation matter to determine if there is an upper limit on EPP packet size below the protocol maximum of 4 GiB.
+Such a limit will simply prevent a larger BP PDU from being sent, there is no means to segment a transfer for the EPPCL.
+          </t>
         </section>
       </section>
     </section>
@@ -1946,7 +1969,7 @@ If multiple values are present in IP Address List for a CL it is an implementati
 This is discussed in <xref target="sec-ops-ulnprefs"/> in more detail.
           </t>
         </section>
-        <section>
+        <section anchor="sec-msg-cl-type">
           <name>CL Types and Type-Specific Parameters</name>
           <t>
 This section contains definitions of each of the CL Type values registered by this specification in <xref target="tab-iana-cl-type"/>, and provides a template to future CL Type registrations.
@@ -2824,7 +2847,7 @@ Because SAND messages can be combined in many ways and because the contents of e
       <section anchor="sec-mode-group-hello">
         <name>Group Hello</name>
         <t>
-When a node first enrolls in a network, or when a node is informed of a link state change to active, it <bcp14>SHOULD</bcp14> send a Group Hello message set with a Hop Limit of 1 using one or more <xref target="sec-transport-cls">default convergence layer</xref>.
+When a node first enrolls in a network, or when a node is informed of a link state change to active, it <bcp14>SHOULD</bcp14> send a Group Hello message set with a Hop Limit of 1 using one or more <xref target="sec-transport-zc">default convergence layer</xref>.
 Because this is a group BP destination, it will be sent as a plaintext payload.
 This message set consists of the following:
         </t>
@@ -2861,8 +2884,16 @@ The node <bcp14>SHOULD</bcp14> include a Local Topology Advertisement message co
       <section anchor="sec-mode-targeted-hello">
         <name>Targeted Hello</name>
         <t>
-When a node is informed by some lower-level discovery mechanism that a specific peer is reachable via IP address, it <bcp14>SHOULD</bcp14> send a Targeted Hello message set with a Hop Limit of 1 using the <xref format="title" target="sec-transport-cls"/> with the peer's IP address as destination.
+When a node is informed by some lower-level discovery mechanism that a specific peer is reachable via a lower-layer unicast destination address, it <bcp14>SHOULD</bcp14> send a Targeted Hello message set with a Hop Limit of 1 to that destination.
+If the lower-layer discovery mechanism identifies a <xref target="sec-msg-cl-type">CL Type and any needed CL and ULN parameters</xref>, the discovering node <bcp14>SHOULD</bcp14> use that CL for transport.
+Otherwise if the associated ULN technology supports one of the <xref format="title" target="sec-transport-zc"/>, the discovering node <bcp14>SHALL</bcp14> use that CL type with the peer's ULN address as destination.
+        </t>
+        <t>
 This message set contains the same messages and data as the <xref format="title" target="sec-mode-group-hello"/> and is also sent as plaintext payload when peer BP identity and security information is not yet available.
+        </t>
+        <t>
+One example of this mode is a local DLEP session indicating an IP address for a new IP-layer peer, and the discovering node then probing that potential participating node with an unsolicited hello via UDPCLv2.
+Another example is a lower-layer SDLP link discovery mechanism indicating the SAP address for a new SDLP-layer peer, and the discovering node probing that potential participating node with an unsolicited hello via EPPCL.
         </t>
       </section>
       <section anchor="sec-mode-solicited">
@@ -3085,7 +3116,7 @@ This filtering will be separate from (and possibly in addition to) any TP-specif
 Regardless of whether the SAND messages are kept confidential (using BPSec or lower-layer security) there is a possibility for an on-path attacker to record and replay SAND bundles.
         </t>
         <t>
-Because this specification defines rules for superseding messages in <xref target="sec-transport-latest"/> and there is already an expectation that redundant transmissions can happen normally in the <xref format="title" target="sec-transport-cls"/>, the only bad effect of SAND bundle replay is to waste network resources on the path(s) to the bundle destinations.
+Because this specification defines rules for superseding messages in <xref target="sec-transport-latest"/> and there is already an expectation that redundant transmissions can happen normally in the <xref format="title" target="sec-transport-zc"/>, the only bad effect of SAND bundle replay is to waste network resources on the path(s) to the bundle destinations.
         </t>
       </section>
       <section>
@@ -3105,7 +3136,7 @@ This kind of attack applies to BP Agents generally and is not specific to SAND m
 The victim node can block bundles or CL reception from network peers which are thought to be incorrectly behaving within the network.
         </t>
         <t>
-Because the <xref format="title" target="sec-transport-cls"/> include UDP transport, the recommended configurations of this document need to result in behaviors which conform to the limitations of "UDP Usage Guidelines" BCP 145, specifically <xref section="4" target="RFC8085"/>.
+Because the <xref format="title" target="sec-transport-zc"/> include UDP transport, the recommended configurations of this document need to result in behaviors which conform to the limitations of "UDP Usage Guidelines" BCP 145, specifically <xref section="4" target="RFC8085"/>.
 This protocol uses the "congestion avoidance" strategy by having implementations choose appropriate timer intervals for minimum SAND updates and, when applicable, for UDPCL redundant transmission explained in <xref section="3.3.1" target="I-D.ietf-dtn-udpcl"/>.
         </t>
       </section>
@@ -4870,7 +4901,7 @@ All example PDUs use the CBOR extended diagnostic notation defined in <xref sect
       <section anchor="sec-ex-msg-single">
         <name>Single-Homed Router Group Hello</name>
         <t>
-This example uses the scenario from <xref target="sec-ex-single"/>, with the router node 2 sending periodic advertisements of its existence and available IP-based CLs via zero-configuration BP/UDPCLv2/IPv6 multicast (see <xref target="sec-transport-cls"/>).
+This example uses the scenario from <xref target="sec-ex-single"/>, with the router node 2 sending periodic advertisements of its existence and available IP-based CLs via zero-configuration BP/UDPCLv2/IPv6 multicast (see <xref target="sec-transport-zc"/>).
 In this scenario, the router does not solicit any advertisement from the edge nodes and no such advertisement is sent.
         </t>
         <t>
@@ -4926,7 +4957,7 @@ Depending on the topology of the IP underlayer, the edge nodes might also be abl
       <section anchor="sec-ex-msg-multihome">
         <name>Multi-Homed Router Group Hello</name>
         <t>
-This example uses the scenario from <xref target="sec-ex-multihome"/>, with the router node 2 sending periodic advertisements of its existence and available IP-based CLs via zero-configuration BP/UDPCLv2/IPv6 multicast (see <xref target="sec-transport-cls"/>).
+This example uses the scenario from <xref target="sec-ex-multihome"/>, with the router node 2 sending periodic advertisements of its existence and available IP-based CLs via zero-configuration BP/UDPCLv2/IPv6 multicast (see <xref target="sec-transport-zc"/>).
 In this scenario, the router does not solicit any advertisement from the edge nodes and no such advertisement is sent.
         </t>
         <t>
