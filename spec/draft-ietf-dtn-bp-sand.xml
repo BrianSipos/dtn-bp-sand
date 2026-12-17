@@ -1665,8 +1665,9 @@ This is in contrast to an IP-related ULN TP, for which each IP endpoint has an u
           </t>
           <t>
 For the VCP service of AOS-SDLP, the SAP address is the tuple of: TFVN, SCID number or <tt>null</tt>, VCID number.
-When the SCID field is a valid integer, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames using that destination-marked SCID.
-When the SCID field is a <tt>null</tt> value it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames containing any other (source-marked) SCID.
+When the SCID field is a valid integer, it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames containing that SCID.
+When the SCID field is a <tt>null</tt> value it <bcp14>SHALL</bcp14> be interpreted as the advertising node accepting frames containing any SCID.
+There is no in-frame indication of whether the SCID corresponds to the frame source or destination node.
 This corresponds with the CDDL rule <tt>sdlp-aos-gvcid</tt> in <xref target="fig-msg-uln-sdlp"/>.
           </t>
           <t>
