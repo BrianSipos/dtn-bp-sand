@@ -85,6 +85,7 @@ ethertype
 EUI
 extensibility
 FQDN
+GiB
 GSCID
 Heiner
 IANA
