@@ -1240,7 +1240,8 @@ The advertising node <bcp14>SHALL</bcp14> use CL segmentation as necessary to ad
         <section anchor="sec-transport-zc-sdlp">
           <name>SDLP Broadcast Forwarding</name>
           <t>
-All SAND-participating nodes <bcp14>MAY</bcp14> listen for EPPCL transfers within SDLP frames having arbitrary source SCID numbers on any or all local termination points on which the entity has an SDLP SAP address and over which the entity is participating in discovery.
+All SAND-participating nodes <bcp14>MAY</bcp14> listen for EPPCL transfers within SDLP frames having arbitrary SAP addresses (TFVN, SCID number, VCID, MAPID) on all local termination points having an SAP address and over which the entity is participating in discovery.
+Because SDLP logic does not guarantee that a SAP address refers to the source or destination, this includes frames sent with source SCID (as broadcast) or destination SCID (for a targeted recipient).
           </t>
           <t>
 When sending unsolicited SAND Bundles over an SDLP-based ULN using a given SAP address, advertising nodes <bcp14>SHALL</bcp14> use this default EPPCL, which uses no other parameters.
