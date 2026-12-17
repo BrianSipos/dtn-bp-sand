@@ -402,7 +402,7 @@ The combination of TFVN and SCID are together known as the global SCID (GSCID).
             </t>
             <t>
 One transfer frame protocol supported by this specification is the Advanced Orbiting Systems SDLP (AOS-SDLP) <xref target="CCSDS-AOS"/> identified by TFVN 2.
-This protocol uses a 10-bit SCID with valid numbers between 0 and <tt>0x3FF</tt> inclusive.
+This protocol uses an 8-bit SCID with valid numbers between 0 and <tt>0xFF</tt> inclusive.
 This protocol provides a Virtual Channel Packet (VCP) service identified by a 6-bit Virtual Channel Identifier (VCID) under the GSCID.
             </t>
             <t>
@@ -1703,7 +1703,7 @@ sdlp-sap-address = sdlp-aos-gvcid / sdlp-uslp-gmapid
 ; VCP over AOS addressed by GVCID
 sdlp-aos-gvcid = [
     tfvn: 2,
-    scid: (0..0x3FF) / null,
+    scid: (0..0xFF) / null,
     vcid: sdlp-vcid
 ]
 ; MAPP or VCP over USLP addressed by GMAPID
