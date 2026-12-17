@@ -82,7 +82,7 @@ The full protocol stack of this document uses the UDP Convergence Layer (UDPCL) 
 ]]></artwork>
       </figure>
       <t>
-The separation of SAND from its transport is illustrated more clearly in <xref target="fig-stack-planes"/>, where the SAND entities communicate to each other via SAND PDUs, their transport supported by BP Agents communicating via BP PDUs, and farther under that specific pairings or groupings (depending on unicast or multicast transport) of CL Adaptors communicating by various PDUs, themselves supported by specific underlayer network (ULN) technologies.
+The separation of SAND from its transport is illustrated more clearly in <xref target="fig-stack-planes"/>, where the SAND entities communicate to each other via SAND protocol data units (PDUs), their transport supported by BP Agents communicating via BP PDUs, and farther under that specific pairings or groupings (depending on unicast or multicast transport) of CL Adaptors communicating by various PDUs, themselves supported by specific ULN technologies.
       </t>
       <figure anchor="fig-stack-planes">
         <name>Separation of Protocol Entities into Control and Data Planes</name>
@@ -125,6 +125,108 @@ Transport | |    | Data   | Data
         +-------------------+
 ]]></artwork>
       </figure>
+      <section>
+        <name>Terminology</name>
+        <t>
+The key words "<bcp14>MUST</bcp14>", "<bcp14>MUST NOT</bcp14>", "<bcp14>REQUIRED</bcp14>", "<bcp14>SHALL</bcp14>", "<bcp14>SHALL NOT</bcp14>", "<bcp14>SHOULD</bcp14>", "<bcp14>SHOULD NOT</bcp14>", "<bcp14>RECOMMENDED</bcp14>", "<bcp14>NOT RECOMMENDED</bcp14>", "<bcp14>MAY</bcp14>", and "<bcp14>OPTIONAL</bcp14>" in this document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they appear in all capitals, as shown here.
+        </t>
+        <t>
+This document re-uses the following terms from IETF network topology model <xref target="RFC8345"/>.
+        </t>
+        <dl>
+          <dt>Node:</dt>
+          <dd>This refers both to the concept of a BP node and more generally as a node in a network inventory or topology.</dd>
+          <dt>Termination Point (TP):</dt>
+          <dd>This refers to a single stable, identified feature of a node to which underlayer names and/or addresses are assigned. Outside of the topology model, in the actual data plane, each TP might correspond with an IP interface <xref target="RFC8200"/> or Ethernet interface.</dd>
+          <dt>Link:</dt>
+          <dd>This term is used in the abstract sense to identify pairwise reachability between TPs of different nodes in the same topological layer. The actual link-layer is not implied by this logical entity, and exists in a separate supporting underlayer.</dd>
+          <dt>Inventory:</dt>
+          <dd>A collection of known nodes and their properties without regard for their reachability.</dd>
+          <dt>Topology:</dt>
+          <dd>A collection of nodes which includes information about reachability via termination points and links.</dd>
+          <dt>Supporting Network:</dt>
+          <dd>Within the SAND data model, an underlayer network is used in support of a BP network without regard to the specific technology of that underlayer. Each underlayer network will have its own topology which is managed separately from the BP network topology used by SAND.</dd>
+        </dl>
+        <t>
+This document re-uses the following terms from Bundle Protocol <xref target="RFC9171"/>.
+        </t>
+        <dl>
+          <dt>Bundle Protocol Agent (BPA):</dt>
+          <dd>The entity within a node which implements the functions of the Bundle Protocol.</dd>
+          <dt>Endpoint ID (EID):</dt>
+          <dd>An identifier for the ultimate source or destination of any bundle. BP EIDs have a text form (based on URI encoding) and a binary form (based on CBOR encoding).</dd>
+          <dt>Convergence Layer (CL):</dt>
+          <dd>This is the combination of protocol structures and behaviors needed to transport a BP PDU from a local BPA to a neighbor BPA. A CL can involve a full, separate protocol layer or can simply be a code point binding BP to a lower protocol directly.</dd>
+          <dt>Convergence Layer Adaptor (CLA):</dt>
+          <dd>The entity within a node which implements the functions of a CL and any necessary binding to underlayer protocol implementation (<em>e.g.</em>, network sockets).</dd>
+        </dl>
+        <t>
+Additional terminology used within the SAND protocol includes the following.
+        </t>
+        <dl>
+          <dt>SAND Bundle:</dt>
+          <dd>A BPv7 PDU which envelopes a payload of a SAND PDU as defined in <xref target="sec-transport"/>.</dd>
+          <dt>Participating node:</dt>
+          <dd>A BP node which transmits and/or delivers SAND Bundles.</dd>
+          <dt>Advertising node:</dt>
+          <dd>A BP node which transmits SAND Bundles. Because SAND transport requires a singleton source EID, each SAND Bundle has a single advertising node.</dd>
+          <dt>Discovering node:</dt>
+          <dd>A BP node which delivers SAND Bundles. Because SAND transport allows a non-singleton destination EID, each SAND Bundle can have multiple discovering nodes (or none).</dd>
+          <dt>Reference node:</dt>
+          <dd>A BP node which serves as the reference point for some local topology.</dd>
+          <dt>Reachable:</dt>
+          <dd>A one-way determination of whether a source node can transfer bundles to a destination node (via any number of BP hops using any combination of CLs).</dd>
+          <dt>1-hop Reachable:</dt>
+          <dd>A one-way determination of whether a destination node is reachable from a reference node via a single BP hop.</dd>
+          <dt>1-hop Neighbor:</dt>
+          <dd>A participating node for which a reference node is 1-hop reachable. The other node does not need to also be 1-hop reachable from the reference node to be a neighbor.</dd>
+          <dt>Mutual Neighbors:</dt>
+          <dd>Two nodes which each identify the other as a 1-hop neighbor.</dd>
+          <dt>2-hop Neighbor:</dt>
+          <dd>A participating node which is a 1-hop neighbor of a 1-hop neighbor of a reference node, but is not itself a 1-hop neighbor of the reference node.</dd>
+          <dt>Neighborhood:</dt>
+          <dd>The collection of all 1-hop and 2-hop neighbors of a participating node.</dd>
+          <dt>Underlayer network (ULN):</dt>
+          <dd>
+Because BP operates as an overlay network, it relies on an underlayer network to support its data plane between neighbors.
+A <em>ULN technology</em> is the type of underlayer used, and a <em>ULN termination point</em>, is the specific addressable endpoint of the ULN at which the advertising node is reachable.
+          </dd>
+          <dt>Fully specified CL Type:</dt>
+          <dd>
+A name and code point for as much of a convergence layer protocol stack as needed to reach an advertising node without outside information, as explained in <xref target="sec-protocol-ident"/>.
+A <em>CL type</em> definition specifies type-specific parameters, common parameters, and use of ULN TP parameters needed for neighbors to transfer BP PDUs.
+A <em>CL instance</em> includes concrete values for each of the parameters needed to reach the advertising node.
+          </dd>
+        </dl>
+        <t>
+The relationship of a participating node to its ULN TPs and CL instances is shown in <xref target="fig-node-model"/>, which closely mirrors the IETF topology model <xref target="RFC8345"/> in structure and terminology.
+        </t>
+        <figure anchor="fig-node-model">
+          <name>Topological model of a single node</name>
+          <artwork align="center" type="ascii-art"><![CDATA[
+     +---------------------+       
+     |                     |       
+     |    Participating    |       
+     |        Node         |       
+     |                     |       
+     +---+-------------+---+       
+         |             |          ULN
+     +---+---+     +---+---+  Reachability
+---->|  ULN  |     |  ULN  |<----
+<----|  TP   |     |  TP   |----> 
+     +-+-----+     +-+----++       
+       |             |    |           Neighbor CL
++------+-+   +-------++  ++-------+  Reachability
+|   CL   |   |   CL   |  |   CL   |<----
+|Instance|   |Instance|  |Instance|---->
++--------+   +--------+  +--------+
+]]></artwork>
+        </figure>
+        <t>
+In this model the "ULN TP" represents an endpoint of the ULN technology, not a termination point <em>within</em> the supporting network topology.
+Each ULN TP is attached to a participating node and given an unique index on that node, and each CL instance is associated with a single ULN TP and represents a higher-level data plane use of ULN reachability provided by the TP.
+        </t>
+      </section>
       <section anchor="sec-intro-scope">
         <name>Scope</name>
         <t>
@@ -226,58 +328,6 @@ The following initial fragment defines the top-level rules of this document's CD
         <sourcecode type="cddl"><![CDATA[
 start = sand-adu-seq / sand-msg
 ]]></sourcecode>
-      </section>
-      <section>
-        <name>Terminology</name>
-        <t>
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 <xref target="RFC2119"/> <xref target="RFC8174"/> when, and only when, they appear in all capitals, as shown here.
-        </t>
-        <t>
-This document re-uses the following terms from IETF network topology model <xref target="RFC8345"/>.
-        </t>
-        <dl>
-          <dt>Node:</dt>
-          <dd>This refers both to the concept of a BP node and more generally as a node in a network inventory or topology.</dd>
-          <dt>Termination Point (TP):</dt>
-          <dd>This refers to a single stable, identified feature of a node to which underlayer names and/or addresses are assigned. Outside of the topology model, in the actual data plane, each TP might correspond with an IP interface <xref target="RFC8200"/> or Ethernet interface.</dd>
-          <dt>Link:</dt>
-          <dd>This term is used in the abstract sense to identify pairwise reachability between TPs of different nodes in the same topological layer. The actual link-layer is not implied by this logical entity, and exists in a separate supporting underlayer.</dd>
-          <dt>Inventory:</dt>
-          <dd>A collection of known nodes and their properties without regard for their reachability.</dd>
-          <dt>Topology:</dt>
-          <dd>A collection of nodes which includes information about reachability via termination points and links.</dd>
-          <dt>Supporting Network:</dt>
-          <dd>Within the SAND data model, an underlayer network is used in support of a BP network without regard to the specific technology of that underlayer. Each underlayer network will have its own topology which is managed separately from the BP network topology used by SAND.</dd>
-        </dl>
-        <t>
-Additional terminology used within the SAND protocol includes the following.
-        </t>
-        <dl>
-          <dt>SAND Bundle:</dt>
-          <dd>A BPv7 PDU which envelopes a payload of a SAND PDU as defined in <xref target="sec-transport"/>.</dd>
-          <dt>Participating node:</dt>
-          <dd>A BP node which transmits and/or delivers SAND Bundles.</dd>
-          <dt>Advertising node:</dt>
-          <dd>A BP node which transmits SAND Bundles. Because SAND transport requires a singleton source EID, each SAND Bundle has a single advertising node.</dd>
-          <dt>Discovering node:</dt>
-          <dd>A BP node which delivers SAND Bundles. Because SAND transport allows a non-singleton destination EID, each SAND Bundle can have multiple discovering nodes (or none).</dd>
-          <dt>Reference node:</dt>
-          <dd>A BP node which serves as the reference point for some local topology.</dd>
-          <dt>Reachable:</dt>
-          <dd>A one-way determination of whether a source node can transfer bundles to a destination node (via any number of BP hops using any combination of CLs).</dd>
-          <dt>1-hop Reachable:</dt>
-          <dd>A one-way determination of whether a destination node is reachable from a reference node via a single BP hop.</dd>
-          <dt>1-hop Neighbor:</dt>
-          <dd>A participating node for which a reference node is 1-hop reachable. The other node does not need to also be 1-hop reachable from the reference node to be a neighbor.</dd>
-          <dt>Mutual Neighbors:</dt>
-          <dd>Two nodes which each identify the other as a 1-hop neighbor.</dd>
-          <dt>2-hop Neighbor:</dt>
-          <dd>A participating node which is a 1-hop neighbor of a 1-hop neighbor of a reference node, but is not itself a 1-hop neighbor of the reference node.</dd>
-          <dt>Neighborhood:</dt>
-          <dd>The collection of all 1-hop and 2-hop neighbors of a participating node.</dd>
-          <dt>Fully specified CL Type:</dt>
-          <dd>A name and code point for as much of a convergence layer protocol stack as needed to reach an advertising node without additional information, as explained in <xref target="sec-protocol-ident"/>.</dd>
-        </dl>
       </section>
     </section>
     <section anchor="sec-prococol">
@@ -389,7 +439,7 @@ More details are explained in <xref target="sec-ltp-zeroconf"/>.
           <name>ULN Endpoints</name>
           <t>
 Endpoints in an underlayer network translate into <xref target="sec-msg-uln">TP instances</xref> from an advertising node.
-Because advertisements need to be interpreted from the point of view of another participating node, the ULN names and/or addresses being advertised must be somehow reachable by a neighbor node to be useful.
+Because advertisements need to be interpreted from the point of view of another participating node, the ULN names and/or addresses being advertised needs to be somehow reachable by a neighbor node to be useful.
           </t>
           <t>
 For the case of <xref target="sec-protocol-uln-tech-ip">IP technology</xref>, this means that link-local addressing is meaningful only in cases where there is an expectation that participating nodes will also have an address under the same prefix and there is reachability to the advertising node.
@@ -401,7 +451,7 @@ In the case of <xref target="sec-protocol-uln-tech-sdlp">SDLP technology</xref>,
 The SCID identifies the receiving node in Earth-to-space "forward" modes and the sending node in space-to-Earth "return" modes, as explained in Section&nbsp;2.2 of <xref target="CCSDS-SDLP"/>.
 The determination of which SCID to use for inter-satellite links or more complex cases is mission-specific. <cref>Is there a good reference for conventions here?</cref>
 The use of more fine grained SAP addresses allows differentiation of frames within a data link instance to individual instances of packet services.
-A node is free to re-use SAP addresses for entirely different purposes when communicating with different neighbors or even over different links with the same neighbors, so planning and operational care must be taken when assigning and using these SAP addresses.
+A node is free to re-use SAP addresses for entirely different purposes when communicating with different neighbors or even over different links with the same neighbors, so planning and operational care needs to be taken when assigning and using these SAP addresses.
           </t>
         </section>
       </section>
@@ -2944,7 +2994,7 @@ This culling is a clear example because a software change would be needed on the
         <t>
 Another example is the case where a node advertises ULN instances and/or CL instances with addresses logically unreachable to the discovering node.
 This does not mean that the addresses need to be probed, just when one or more of the addresses does not have a possible route from the discovering node.
-Care must be taken in this situation because a routing check failing at the time of reception does not mean that the routing check will not succeed at some later time due to subsequent changes to the discovering node's routing configuration.
+Care needs to be taken in this situation because a routing check failing at the time of reception does not mean that the routing check will not succeed at some later time due to subsequent changes to the discovering node's routing configuration.
         </t>
       </section>
       <section anchor="sec-ops-clprefs">

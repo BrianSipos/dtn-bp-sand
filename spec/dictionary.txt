@@ -4,6 +4,7 @@ Ack
 ACK
 acknowledgement
 acknowledgements
+Adaptor
 Adaptors
 addr
 ADU
