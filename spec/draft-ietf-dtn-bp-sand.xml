@@ -2127,7 +2127,7 @@ The Transport Security Required parameter <bcp14>SHALL</bcp14> indicate the need
             </dd>
             <dt>Roles:</dt>
             <dd>
-The Roles parameter <bcp14>SHALL</bcp14> indicate whether the UDPCL entity on the node can function as transfer sender (flag "sender"), transfer receiver (flag "receiver"), or both.
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the UDPCL entity on the node can function as transfer sender (flag "sender"), transfer receiver (flag "receiver"), or both and whether the UDPCL entity will use bidirectional probing extensions (flag "initiator"), confirmation extensions (flag "responder"), or both.
             </dd>
           </dl>
           <t>
@@ -5019,13 +5019,13 @@ From this PDU the other edge nodes in the same multicast domain are able to dete
     0: 2, / type: UDPCLv2 /
     1: 0, / TP index 0 /
     5: true, / security: required /
-    6: 0b1100 / roles: receiver+sender /
+    6: 0b1111 / roles: sender+receiver+initiator+responder /
   },
   {
     0: 1, / type: TCPCLv4 /
     1: 0, / TP index 0 /
     5: true, / security: required /
-    6: 0b1101 / roles: receiver+sender+responder /
+    6: 0b1101 / roles: sender+receiver+responder /
   }
 >>
 ]]></sourcecode>
@@ -5080,13 +5080,13 @@ The LT Advertisement also indicates that the edge nodes have both advertised the
     0: 2, / type: UDPCLv2 /
     1: 0, / TP index 0 /
     5: true, / security: required /
-    6: 0b1100 / roles: receiver+sender /
+    6: 0b1111 / roles: sender+receiver+initiator+responder /
   },
   {
     0: 1, / type: TCPCLv4 /
     1: 0, / TP index 0 /
     5: true, / security: required /
-    6: 0b1101 / roles: receiver+sender+responder /
+    6: 0b1101 / roles: sender+receiver+responder /
   }
 >>,
 <<
@@ -5154,22 +5154,22 @@ This message also filters-out the information from TP index 0, which are not per
   {
     0: 5, / type: EPPCL /
     1: 1, / TP index 1 /
-    6: 0b1100 / roles: receiver+sender /
+    6: 0b1100 / roles: sender+receiver /
   },
   {
     0: 7, / type: LTPCL over EPP /
     1: 1, / TP index 1 /
-    6: 0b1100 / roles: receiver+sender /
+    6: 0b1100 / roles: sender+receiver /
   },
   {
     0: 5, / type: EPPCL /
     1: 2, / TP index 2 /
-    6: 0b1100 / roles: receiver+sender /
+    6: 0b1100 / roles: sender+receiver /
   },
   {
     0: 7, / type: LTPCL over EPP /
     1: 2, / TP index 2 /
-    6: 0b1100 / roles: receiver+sender /
+    6: 0b1100 / roles: sender+receiver /
   }
 >>,
 <<
@@ -5224,12 +5224,12 @@ This response that node 3 is capable of using EPPCL over the same two VCIDs, and
   {
     0: 5, / type: EPPCL /
     1: 0, / TP index 0 /
-    6: 0b1100 / roles: receiver+sender /
+    6: 0b1100 / roles: sender+receiver /
   },
   {
     0: 5, / type: EPPCL /
     1: 1, / TP index 1 /
-    6: 0b1100 / roles: receiver+sender /
+    6: 0b1100 / roles: sender+receiver /
   }
 >>,
 <<
