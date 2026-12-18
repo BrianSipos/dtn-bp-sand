@@ -263,7 +263,7 @@ Uses of BPSec in which authentication of the Source Node ID is not possible (see
 This section explains use cases for which the SAND protocol defined in this document serves as a supporting role.
 Other use cases might be supported by or enhanced by SAND and are left to other documents to explain.
         </t>
-        <section>
+        <section anchor="sec-intro-usecases-zeroconf">
           <name>Zero-Configuration Neighbor Discovery</name>
           <t>
 This case is the simplest to explain, to discover enough information about BP neighbors to forward to them and receive from them without any prior in-band configuration needed.
@@ -274,7 +274,7 @@ Given that assumption, any SAND participant can (periodically or based on link s
 There is no guarantee that any other lower-layer multicast group members exist, happen to be listening at, or are in fact reachable at any specific time.
           </t>
         </section>
-        <section>
+        <section anchor="sec-intro-usecases-targeted">
           <name>Targeted Neighbor Discovery</name>
           <t>
 This case is when another, lower-layer discovery mechanism (see <xref target="sec-protocol-discovery"/>) has prompted the node that some lower-layer neighbor exists and is reachable.
@@ -1146,18 +1146,18 @@ Ignoring a superseded message <bcp14>SHALL NOT</bcp14> be considered a failure o
       <section anchor="sec-transport-zc">
         <name>Zero-Configuration Convergence Layers</name>
         <t>
-Part of the ability of the SAND to be a <em>discovery</em> protocol is the need for initial authenticated messaging without any pre-configuration of any participating node.
+Part of the ability of the SAND to be a <xref target="sec-intro-usecases-zeroconf"><em>discovery</em> protocol</xref> is the need for initial authenticated messaging without any pre-configuration of any participating node.
 This is accomplished by using one or all of the following as needed on each ULN local termination point:
         </t>
         <ul>
-          <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv4 multicast or unicast destination, as defined in <xref target="sec-transport-zc-ip"/>.</li>
-          <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv6 multicast or unicast destination, as defined in <xref target="sec-transport-zc-ip"/>.</li>
-          <li>Sending with <xref target="sec-msg-cl-type-btpuoe">BTPU over Ethernet (BTPUoE)</xref> to a multicast or unicast destination, as defined in <xref target="sec-transport-zc-enet"/>.</li>
-          <li>Sending with <xref target="sec-msg-cl-type-eppcl">EPPCL</xref> using a specific SAP address, which can be a broadcast using the local SCID, as defined in <xref target="sec-transport-zc-sdlp"/>.</li>
+          <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv4 multicast destination, as defined in <xref target="sec-transport-zc-ip"/>.</li>
+          <li>Sending with <xref target="sec-msg-cl-type-udpclv2">UDPCLv2</xref> to an IPv6 multicast destination, as defined in <xref target="sec-transport-zc-ip"/>.</li>
+          <li>Sending with <xref target="sec-msg-cl-type-btpuoe">BTPU over Ethernet (BTPUoE)</xref> to a multicast destination, as defined in <xref target="sec-transport-zc-enet"/>.</li>
+          <li>Sending with <xref target="sec-msg-cl-type-eppcl">EPPCL</xref> using a SAP address containing the local SCID as source, as defined in <xref target="sec-transport-zc-sdlp"/>.</li>
         </ul>
         <t>
-There is also the possibility of using one of the CCSDS space data link protocols in a broadcast mode over a specific virtual channel, but there is no well-known VCID reserved by SANA for this purpose.
-All participating nodes would need to have prior agreement about which VCID to use for this service, so this strategy is not truly zero-configuration.
+Each of these transports can also be augmented by using a unicast destination to support <xref target="sec-intro-usecases-targeted">targeted neighbor discovery</xref> without the need for a bi-directional CL or underlayer.
+Such unicast destinations are expected to come from <xref target="sec-protocol-discovery">lower-layer discovery</xref> mechanisms, so it is zero-configuration being bootstrapped from lower layers.
         </t>
         <section anchor="sec-transport-zc-ip">
           <name>IP Multicast Forwarding</name>
