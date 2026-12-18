@@ -2294,9 +2294,9 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 4.
 +-----------------------+
 |          BTPU         |
 +-----------------------+
-| 802.1AE MACsec (opt.) |
+|      VLAN (opt.)      |
 +-----------------------+    ULN TP MTU
-|   802.1Q VLAN (opt.)  | <- applies here
+|     MACsec (opt.)     | <- applies here
 +-----------------------+
 |      Ethernet II      |
 +-----------------------+
