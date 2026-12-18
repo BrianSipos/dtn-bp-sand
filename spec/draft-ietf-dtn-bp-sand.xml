@@ -1197,9 +1197,15 @@ If the termination point has an assigned IPv6 address, a UDPCL transfer <bcp14>S
             </li>
             <li>
 A corresponding local IPv4 or IPv6 address for the termination point <bcp14>SHALL</bcp14> be used as its source.
+When multiple addresses are present for a family, the choice of which to use is implementation specific.
+This choice can be affected by a policy preference for or against using link-local source addresses for multicast forwarding.
             </li>
             <li>
-Unless there is additional configuration available, the link MTU <bcp14>SHALL</bcp14> be assumed to be the path MTU for all nodes on that MAC domain.
+The IPv4 TTL or IPv6 Hop Limit field <bcp14>SHALL</bcp14> be set appropriately for the scope of multicast forwarding.
+When using a link-local source address the TTL or Hop Limit <bcp14>SHALL</bcp14> be set to 1.
+            </li>
+            <li>
+Unless there is additional configuration available, the link MTU <bcp14>SHALL</bcp14> be assumed to be the path MTU for all nodes in the IP domain.
 The advertising node <bcp14>SHALL</bcp14> use CL segmentation as necessary to adapt the transfer size to the path MTU.
             </li>
           </ul>
@@ -1226,14 +1232,14 @@ An implementation-defined message duplication <bcp14>SHALL</bcp14> be used based
 If a specific destination MAC address is given that <bcp14>SHALL</bcp14> be used as its destination.
               </t>
               <t>
-Otherwise, if the termination point has an assigned Ethernet MAC address, a BTPUoE transfer <bcp14>SHALL</bcp14> be sent using the Ethernet multicast address for "All BP Nodes" as its destination.
+Otherwise, a BTPUoE transfer <bcp14>SHALL</bcp14> be sent using the Ethernet multicast address for "All BP Nodes" as its destination.
               </t>
             </li>
             <li>
 A corresponding local MAC address for the termination point <bcp14>SHALL</bcp14> be used as its source.
             </li>
             <li>
-Unless there is additional configuration available, the link MTU <bcp14>SHALL</bcp14> be assumed to be the path MTU for all nodes on that MAC domain.
+Unless there is additional configuration available, the link MTU <bcp14>SHALL</bcp14> be assumed to be the path MTU for all nodes in the MAC domain.
 The advertising node <bcp14>SHALL</bcp14> use CL segmentation as necessary to adapt the transfer size to the path MTU.
             </li>
           </ul>
