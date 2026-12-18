@@ -203,6 +203,7 @@ uint
 ULA
 ULN
 ULNs
+unallocated
 underlayer
 underlayers
 unhandled
@@ -220,4 +221,5 @@ VCP
 VLAN
 wireshark
 Wireshark
+xFF
 XPath

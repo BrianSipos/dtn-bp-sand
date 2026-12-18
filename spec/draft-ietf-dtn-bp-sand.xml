@@ -2001,12 +2001,21 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 1.
 ]]></artwork>
           </figure>
           <t>
-This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, DNS Name List, and IP Address List.
+This CL type uses the following ULN parameters of <xref target="tab-iana-uln-param"/> from its parent ULN TP:
+          </t>
+          <dl>
+            <dt>Link MTU:</dt>
+            <dd>
 The Link MTU of the ULN TP <bcp14>MAY</bcp14> be used as a path MTU hint to the TCP endpoint.
 TCP defines internal path MTU sensing mechanisms which <bcp14>SHOULD</bcp14> be used unless the path MTU is static and well-understood.
-          </t>
+            </dd>
+            <dt>DNS Name List and IP Address List:</dt>
+            <dd>
+These are used in combination with the IP Bind List CL parameter.
+            </dd>
+          </dl>
           <t>
-This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>:
+This CL type uses the following CL common parameters of <xref target="tab-iana-cl-param"/>:
           </t>
           <dl>
             <dt>IP Bind List:</dt>
@@ -2098,12 +2107,21 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 2.
 ]]></artwork>
           </figure>
           <t>
-This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, DNS Name List, and IP Address List.
+This CL type uses the following ULN parameters of <xref target="tab-iana-uln-param"/> from its parent ULN TP:
+          </t>
+          <dl>
+            <dt>Link MTU:</dt>
+            <dd>
 The Link MTU of the ULN TP <bcp14>MAY</bcp14> be used as a path MTU hint to the UDPCL endpoint.
 UDPCLv2 defines internal path MTU sensing mechanisms which <bcp14>SHOULD</bcp14> be used unless the path MTU is static and well-understood or there is no expected timely return path to enable sensing.
-          </t>
+            </dd>
+            <dt>DNS Name List and IP Address List:</dt>
+            <dd>
+These are used in combination with the IP Bind List CL parameter.
+            </dd>
+          </dl>
           <t>
-This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>:
+This CL type uses the following CL common parameters of <xref target="tab-iana-cl-param"/>:
           </t>
           <dl>
             <dt>IP Bind List:</dt>
@@ -2160,7 +2178,7 @@ $$cl-udpclv2-grp //= (
           <name>LTPCL Over UDP or EPP</name>
           <t>
 The CL types defined in this section are variations of using the Licklider Transport Protocol (LTP) <xref target="RFC5326"/> under a convergence layer protocol (LTPCL) which defines the contents of each LTP block and restricts some LTP sending behaviors (<em>e.g.</em>, block coloring).
-Because SAND code points are fully specified, full CL protocol stacks are registered as CL types in this section as shown in <xref target="fig-msg-cl-type-ltpcl"/>.
+Because SAND code points are fully specified, full CL protocol stacks are registered as CL types in this section as shown in <xref target="fig-msg-cl-type-ltpcl"/> with details of protocol bindings below and above LTP in the following subsections.
           </t>
           <figure anchor="fig-msg-cl-type-ltpcl">
             <name>LTPCL protocol stacks</name>
@@ -2180,93 +2198,136 @@ Because SAND code points are fully specified, full CL protocol stacks are regist
 +------+------+----------+------------+
 ]]></artwork>
           </figure>
-          <t>
+          <section anchor="fig-msg-cl-type-ltpcl-udp">
+            <name>LTP over UDP</name>
+            <t>
+The use of UDP as an as an LTP segment transport is defined in <xref section="3.3" target="RFC7122"/>.
+The combination of BP over LTP over UDP <bcp14>SHALL</bcp14> be identified by code point 3.
+            </t>
+            <t>
+This LTP/UDP type uses the following ULN parameters of <xref target="tab-iana-uln-param"/> from its parent ULN TP:
+            </t>
+            <dl>
+              <dt>Link MTU:</dt>
+              <dd>
+The Link MTU of the ULN TP <bcp14>SHALL</bcp14> be used as a path MTU hint to the LTP engine, which will limit LTP segment sizes to fit within that path MTU.
+The LTP engine has no specified MTU sensing mechanism available as a fall-back, so a resulting IP packet larger than the path MTU will be fragmented or dropped by IP network middleboxes
+              </dd>
+              <dt>DNS Name List and IP Address List:</dt>
+              <dd>
+These are used in combination with the IP Bind List CL parameter.
+              </dd>
+            </dl>
+            <t>
+This LTP/UDP type uses the following CL common parameters of <xref target="tab-iana-cl-param"/>:
+            </t>
+            <dl>
+              <dt>IP Bind List:</dt>
+              <dd>
+When present, this indicates the specific address(es) on which the LTP Engine is listening.
+If the IP Bind List parameter is absent, the LTP Engine is treated as listening on all addresses of the IP Address List and all resolved names of the DNS Name List from the parent Termination Point.
+              </dd>
+              <dt>Bind Port Number:</dt>
+              <dd>
+This indicates which port on the associated IP bind address(es) on which the LTP Engine is listening.
+If the Bind Port Number parameter is absent for LTP over UDP, the default LTP port 1113 <bcp14>SHALL</bcp14> be used.
+              </dd>
+              <dt>Roles:</dt>
+              <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the node can function as LTP session sender (flag "sender"), session receiver (flag "receiver"), or both.
+              </dd>
+            </dl>
+          </section>
+          <section anchor="fig-msg-cl-type-ltpcl-epp">
+            <name>LTP over EPP</name>
+            <t>
+The use of CCSDS EPP as an LTP segment transport, using EPP Protocol Identifier code point 1, is defined in Appendix&nbsp;B2 of <xref target="CCSDS-LTP"/>.
+The combination of BP over LTP over EPP <bcp14>SHALL</bcp14> be identified by code point 7.
+            </t>
+            <t>
+This LTP/EPP type uses the following ULN parameters of <xref target="tab-iana-uln-param"/> from its parent ULN TP:
+            </t>
+            <dl>
+              <dt>Link MTU:</dt>
+              <dd>
+The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as sizing hint to the LTP engine, which will limit LTP segment sizes to fit within a frame size.
+EPP does not have a strict requirement that its PDU size aligns with its data link frame size, but it is helpful to retransmission behavior when LTP segments to not span multiple frames.
+              </dd>
+              <dt>SDLP SAP List:</dt>
+              <dd>
+This is used to indicate for which SAP addresses the advertising node can receive EPP packets.
+The parent ULN TP <bcp14>SHALL</bcp14> contain an SDLP SAP List parameter.
+              </dd>
+            </dl>
+            <t>
+This LTP/EPP type uses the following CL common parameters of <xref target="tab-iana-cl-param"/>:
+            </t>
+            <dl>
+              <dt>Roles:</dt>
+              <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the node can function as LTP session sender (flag "sender"), session receiver (flag "receiver"), or both.
+              </dd>
+            </dl>
+          </section>
+          <section anchor="fig-msg-cl-type-ltpcl-bp">
+            <name>BP over LTP</name>
+            <t>
 The specifics of how LTP is used to transport BP PDUs are governed by the Client Service ID (CSID) contained in the header of each LTP data segment.
 The well-known CSID values are managed by IANA in the "LTP Client Service Identifiers" registry <xref target="IANA-LTP"/> with a delegation to SANA <xref target="SANA-LTP"/>.
-This specification supports (but does not require the use of) the following CSID values.
-          </t>
-          <dl>
-            <dt>CSID 5:</dt>
-            <dd>
+The indication of which CSID values are usable to reach an advertising node is a CL parameter defined in <xref target="fig-msg-cl-type-ltpcl-params"/>.
+            </t>
+            <t>
+This specification supports (but does not require the use of) the following CSID values:
+            </t>
+            <dl>
+              <dt>CSID 5:</dt>
+              <dd>
 The CCSDS blue book profile of BPv7 includes a specification for CSID 5 in Appendix&nbsp;<cref>TBD</cref> of <xref target="CCSDS-BPv7"/>.
 This mechanism is simply a single BP PDU in each LTP block, with the entire block being red-part data.
-            </dd>
-            <dt>CSID 4:</dt>
-            <dd>
+              </dd>
+              <dt>CSID 4:</dt>
+              <dd>
 The CCSDS experimental profile of BPv7 includes a specification for CSID 4 in Appendix&nbsp;B2.1.4 of <xref target="CCSDS-BPv7-OB"/>.
 This mechanism allows aggregating one or more BP PDUs into each LTP block, with the entire block being red-part data.
-            </dd>
-            <dt>CSID 1:</dt>
-            <dd>
+              </dd>
+              <dt>CSID 1:</dt>
+              <dd>
 There is no concrete specification for transporting BPv7 PDUs over LTP using CSID 1, as this code point is allocated to BPv6 in Appendix&nbsp;B3 of <xref target="CCSDS-BPv6"/>.
 For compatibility with existing implementations, this specification makes an allowance for a node to advertise that it supports BPv7 using CSID 1.
 For interoperability reasons, this mechanism is limited to a single BP PDU in each LTP block, with the entire block being all red-part or all green-part data.
-            </dd>
-          </dl>
-          <t>
-The use of UDP as an as an LTP segment transport is defined in <xref section="3.3" target="RFC7122"/>.
-The combination of BP over LTP over UDP <bcp14>SHALL</bcp14> be identified by code point 3.
-This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, DNS Name List, and IP Address List.
-The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as a path MTU hint to the LTP engine, which will limit LTP segment sizes to fit within that path MTU.
-This LTP/UDP type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
-          </t>
-          <dl>
-            <dt>IP Bind List:</dt>
-            <dd>
-When present, this indicates the specific address(es) on which the LTP Engine is listening.
-If the IP Bind List parameter is absent, the LTP Engine is treated as listening on all addresses of the IP Address List and all resolved names of the DNS Name List from the parent Termination Point.
-            </dd>
-            <dt>Bind Port Number:</dt>
-            <dd>
-This indicates which port on the associated IP bind address(es) on which the LTP Engine is listening.
-If the Bind Port Number parameter is absent for LTP over UDP, the default LTP port 1113 <bcp14>SHALL</bcp14> be used.
-            </dd>
-            <dt>Roles:</dt>
-            <dd>
-The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the node can function as LTP session sender (flag "sender"), session receiver (flag "receiver"), or both.
-            </dd>
-          </dl>
-          <t>
-The use of CCSDS EPP as an LTP segment transport, using EPP Protocol Identifier code point 1, is defined in Appendix&nbsp;B2 of <xref target="CCSDS-LTP"/>.
-The combination of BP over LTP over EPP <bcp14>SHALL</bcp14> be identified by code point 7.
-This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-sdlp" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU and SDLP SAP List.
-The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as a path MTU hint to the LTP engine, which will limit LTP segment sizes to fit within that path MTU.
-This LTP/EPP type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
-          </t>
-          <dl>
-            <dt>Roles:</dt>
-            <dd>
-The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the node can function as LTP session sender (flag "sender"), session receiver (flag "receiver"), or both.
-            </dd>
-          </dl>
-          <t>
+              </dd>
+            </dl>
+          </section>
+          <section anchor="fig-msg-cl-type-ltpcl-params">
+            <name>LTPCL Parameters</name>
+            <t>
 The CL-specific parameters for all LTP-based types are listed below and correspond with the CDDL of <xref target="fig-cl-type-ltpcl"/>.
 These are also registered as type-specific parameters in <xref target="tab-iana-cl-param-types"/>.
-          </t>
-          <dl>
-            <dt>Engine ID:</dt>
-            <dd>
+            </t>
+            <dl>
+              <dt>Engine ID:</dt>
+              <dd>
 This pair uses key -1 and value type <tt>uint</tt> to indicate the specific Engine ID used by this LTP entity when sending and correlating LTP segments.
 Knowing the Engine ID of a peer before initiating or responding to LTP sessions is necessary for some implementations.
 This parameter <bcp14>SHALL</bcp14> be present for all LTP-based instances.
-            </dd>
-            <dt>Extension Support:</dt>
-            <dd>
+              </dd>
+              <dt>Extension Support:</dt>
+              <dd>
 This pair uses key -2 and value type of an array of <tt>uint</tt> representing LTP extension tag code points, indicating which tags the advertising node supports.
 Well-known code points are managed in the "LTP Extension Tags" registry of <xref target="IANA-LTP"/>.
 If this parameter is absent there is no information about the extension support.
 There is no required minimum extension support defined for LTP.
-            </dd>
-            <dt>Client Service ID Support:</dt>
-            <dd>
+              </dd>
+              <dt>Client Service ID Support:</dt>
+              <dd>
 This pair uses key -3 and value type of an array of <tt>uint</tt> to indicate which LTP CSID values are supported for bundle transport.
 The interoperable set of CSID values is listed above.
 If this parameter is absent only the BPv7 default CSID 5 is assumed.
-            </dd>
-          </dl>
-          <figure anchor="fig-cl-type-ltpcl">
-            <name>LTPCL Parameters CDDL</name>
-            <sourcecode type="cddl"><![CDATA[
+              </dd>
+            </dl>
+            <figure anchor="fig-cl-type-ltpcl">
+              <name>LTPCL Parameters CDDL</name>
+              <sourcecode type="cddl"><![CDATA[
 $cl-recv /= {
     cl-base<(3/7)>,
     * $$cl-ltp-grp
@@ -2285,7 +2346,8 @@ $$cl-ltp-grp //= (
     -3: [+ uint]
 )
 ]]></sourcecode>
-          </figure>
+            </figure>
+          </section>
         </section>
         <section anchor="sec-msg-cl-type-btpuoe">
           <name>BTPU over Ethernet</name>
@@ -2310,14 +2372,25 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 4.
 ]]></artwork>
           </figure>
           <t>
-This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, MAC Address List, and MAC VLAN ID.
-When this CL type is present, its parent TP <bcp14>SHALL</bcp14> contain a MAC Address List parameter.
-The parent TP <bcp14>MAY</bcp14> contain a MAC VLAN ID parameter to indicate that the frames associated with this binding use a VLAN tag.
-The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as a path MTU hint to the BTPU engine, which will limit message sizes to fit within that path MTU.
-In order to be compatible with existing implementations and expectations, the parent TP Local MTU parameter <bcp14>SHALL</bcp14> apply to the payload of the outer Ethernet frame and not the full Ethernet PDU.
+This CL type uses the following ULN parameters of <xref target="tab-iana-uln-param"/> from its parent ULN TP:
           </t>
+          <dl>
+            <dt>Link MTU:</dt>
+            <dd>
+The Link MTU of the ULN TP <bcp14>SHALL</bcp14> be used as a path MTU hint to the BTPU engine, which will limit message sizes to fit within that path MTU.
+In order to be compatible with existing implementations and expectations, the parent TP Local MTU parameter <bcp14>SHALL</bcp14> apply to the payload of the outer Ethernet frame and not the full Ethernet PDU.
+            </dd>
+            <dt>MAC Address List:</dt>
+            <dd>
+This is used in combination with the MAC Bind List CL parameter.
+            </dd>
+            <dt>MAC VLAN ID:</dt>
+            <dd>
+The parent TP <bcp14>MAY</bcp14> contain a MAC VLAN ID parameter to indicate that the frames associated with this binding use a VLAN header.
+            </dd>
+          </dl>
           <t>
-This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
+This CL type uses the following CL common parameters of <xref target="tab-iana-cl-param"/>:
           </t>
           <dl>
             <dt>MAC Bind List:</dt>
@@ -2372,7 +2445,7 @@ btpu-hint = 0x00 .. 0x7F
           <t>
 This CL type uses the CCSDS EPP <xref target="CCSDS-EPP"/> as a direct BP PDU transport using the existing EPP Protocol Identifier code point 4 <xref target="CCSDS-BPv7"/> <xref target="CCSDS-BPv7-OB"/>.
 The EPP uses have no other options, encoded parameters, or aggregations, so the diagram of <xref target="fig-msg-cl-type-eppcl"/> does not include an explicit "EPPCL" layer.
-This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-sdlp" /> of its parent ULN TP for some aspects of its operation, specifically the SDLP SAP List.
+This CL type <bcp14>SHALL</bcp14> be identified by code point 5.
           </t>
           <figure anchor="fig-msg-cl-type-eppcl">
             <name>EPPCL protocol stacks</name>
@@ -2389,11 +2462,17 @@ This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> 
 ]]></artwork>
           </figure>
           <t>
-Because CL Type code points are fully specified, the full CL protocol stacks registered by this specification are the following.
+This CL type uses the following ULN parameters of <xref target="tab-iana-uln-param"/> from its parent ULN TP:
           </t>
+          <dl>
+            <dt>SDLP SAP List:</dt>
+            <dd>
+This is used to indicate for which SAP addresses the advertising node can receive EPP packets.
+The parent ULN TP <bcp14>SHALL</bcp14> contain an SDLP SAP List parameter.
+            </dd>
+          </dl>
           <t>
-The EPPCL using EPP <bcp14>SHALL</bcp14> be identified by code point 5.
-This CL type use the following CL common parameters from <xref target="tab-iana-cl-param"/>.
+This CL type use the following CL common parameters of <xref target="tab-iana-cl-param"/>:
           </t>
           <dl>
             <dt>Roles:</dt>
@@ -2436,12 +2515,21 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 9.
 ]]></artwork>
           </figure>
           <t>
-This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-bp" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU and BIBE EID.
-The BIBE EID parameter of the parent TP indicates which BP endpoint the BIBE is registered on for its PDU transport.
-The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as a path MTU hint to the BIBE entity, which will segment larger encapsulated PDUs as needed to fit within that MTU.
+This CL type uses the following ULN parameters of <xref target="tab-iana-uln-param"/> from its parent ULN TP:
           </t>
+          <dl>
+            <dt>Link MTU:</dt>
+            <dd>
+The Link MTU of the ULN TP <bcp14>SHALL</bcp14> be used as a path MTU hint to the BIBE entity, which will segment larger encapsulated PDUs as needed to fit within that MTU.
+            </dd>
+            <dt>BIBE EID:</dt>
+            <dd>
+This parameter indicates which BP endpoint the BIBE is registered on for its PDU transport.
+The parent ULN TP <bcp14>SHALL</bcp14> contain an BIBE EID parameter.
+            </dd>
+          </dl>
           <t>
-This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
+This CL type uses the following CL common parameters of <xref target="tab-iana-cl-param"/>:
           </t>
           <dl>
             <dt>Roles:</dt>
@@ -2484,12 +2572,21 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 254.
 ]]></artwork>
           </figure>
           <t>
-This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, DNS Name List, and IP Address List.
+This CL type uses the following ULN parameters of <xref target="tab-iana-uln-param"/> from its parent ULN TP:
+          </t>
+          <dl>
+            <dt>Link MTU:</dt>
+            <dd>
 The Link MTU of the ULN TP <bcp14>MAY</bcp14> be used as a path MTU hint to the TCP endpoint.
 TCP defines internal path MTU sensing mechanisms which <bcp14>SHOULD</bcp14> be used unless the path MTU is static and well-understood.
-          </t>
+            </dd>
+            <dt>DNS Name List and IP Address List:</dt>
+            <dd>
+These are used in combination with the IP Bind List CL parameter.
+            </dd>
+          </dl>
           <t>
-This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>:
+This CL type uses the following CL common parameters of <xref target="tab-iana-cl-param"/>:
           </t>
           <dl>
             <dt>IP Bind List:</dt>
@@ -2542,12 +2639,21 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 255.
 ]]></artwork>
           </figure>
           <t>
-This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, DNS Name List, and IP Address List.
-The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as a path MTU hint to the UDPCL entity.
-Because the experimental UDPCL provides no mechanism to segment large BP PDUs, a resulting IP packet larger than the path MTU will be fragmented or dropped by IP network middleboxes.
+This CL type uses the following ULN parameters of <xref target="tab-iana-uln-param"/> from its parent ULN TP:
           </t>
+          <dl>
+            <dt>Link MTU:</dt>
+            <dd>
+The Link MTU of the ULN TP <bcp14>SHALL</bcp14> be used as a path MTU hint to the UDPCL entity.
+The experimental UDPCL provides no mechanism to segment large BP PDUs, so a resulting IP packet larger than the path MTU will be fragmented or dropped by IP network middleboxes.
+            </dd>
+            <dt>DNS Name List and IP Address List:</dt>
+            <dd>
+These are used in combination with the IP Bind List CL parameter.
+            </dd>
+          </dl>
           <t>
-This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>:
+This CL type uses the following CL common parameters of <xref target="tab-iana-cl-param"/>:
           </t>
           <dl>
             <dt>IP Bind List:</dt>
@@ -4336,7 +4442,7 @@ All of the examples depict the true state of the network and its underlayers as 
 All example nodes are numbered under the example IPN allocator 977000 reserved by IANA <xref target="RFC9758"/>.
 Examples with IPv6 addressing use the unique local addressing (ULA) block <tt>fc00::/7</tt> reserved by IANA <xref target="RFC4193"/>.
 Examples with EUI-48 MAC addressing use the unicast block <tt>00‑00‑5E‑00‑53‑00</tt> through <tt>00‑00‑5E‑00‑53‑FF</tt> reserved for documentation by IANA <xref target="RFC9542"/>.
-Examples with SCID numbering use TBD.
+Because SANA has no reserved SCID values, examples with SCID numbering use block <tt>0xFF00</tt> through <tt>0xFFFF</tt> <cref>which are unallocated at the time of writing</cref>.
       </t>
       <section anchor="sec-ex-single">
         <name>Single-ULN Router in an IP Domain</name>
@@ -4707,14 +4813,14 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
             <tr>
               <td>1</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), null, 61}</t>
+                <t>SDLP SAP List: {USLP (4), null, 61}</t>
                 <t>Link MTU: 2048</t>
               </td>
             </tr>
             <tr>
               <td>2</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), null, 62}</t>
+                <t>SDLP SAP List: {USLP (4), null, 62}</t>
                 <t>Link MTU: 256</t>
               </td>
             </tr>
@@ -4722,14 +4828,14 @@ Attaching a more detailed address plan onto the example gives <xref target="tab-
               <td rowspan="2">3</td>
               <td>0</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), TBD3, 61}</t>
+                <t>SDLP SAP List: {USLP (4), 0xFF03, 61}</t>
                 <t>Link MTU: 2048</t>
               </td>
             </tr>
             <tr>
               <td>1</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), TBD3, 66}</t>
+                <t>SDLP SAP List: {USLP (4), 0xFF03, 66}</t>
                 <t>Link MTU: 256</t>
               </td>
             </tr>
@@ -4900,7 +5006,7 @@ Specific example addresses for each direct ULN instance are shown in <xref targe
             <tr>
               <td>1</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), null, 10}</t>
+                <t>SDLP SAP List: {USLP (4), null, 10, 0}</t>
               </td>
             </tr>
             <tr>
@@ -4914,33 +5020,33 @@ Specific example addresses for each direct ULN instance are shown in <xref targe
             <tr>
               <td>1</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), null, 10}</t>
+                <t>SDLP SAP List: {USLP (4), null, 10, 0}</t>
               </td>
             </tr>
             <tr>
               <td rowspan="2">41</td>
               <td>0</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), TBD41, 10}</t>
+                <t>SDLP SAP List: {USLP (4), 0xFF29, 10, 0}</t>
               </td>
             </tr>
             <tr>
               <td>1</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), TBD41, 11}</t>
+                <t>SDLP SAP List: {USLP (4), 0xFF29, 11, 0}</t>
               </td>
             </tr>
             <tr>
               <td rowspan="2">42</td>
               <td>0</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), TBD42, 10}</t>
+                <t>SDLP SAP List: {USLP (4), 0xFF2A, 10, 0}</t>
               </td>
             </tr>
             <tr>
               <td>1</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), TBD42, 11}</t>
+                <t>SDLP SAP List: {USLP (4), 0xFF2A, 11, 0}</t>
               </td>
             </tr>
             <tr>
@@ -4954,7 +5060,7 @@ Specific example addresses for each direct ULN instance are shown in <xref targe
             <tr>
               <td>1</td>
               <td>
-                <t>SDLP SAP List: {AOS (2), TBD51, 11}</t>
+                <t>SDLP SAP List: {USLP (4), 0xFF33, 11, 0}</t>
               </td>
             </tr>
             <tr>
@@ -5133,14 +5239,14 @@ This message also filters-out the information from TP index 0, which are not per
   {
     0: 1, / TP index 1 /
     3: [ / SDLP SAP list /
-      [2, null, 61] / AOS VCID 61 /
+      [4, null, 61, 0] / USLP, VCID 61, MAPID 0 /
     ],
     4: 2048 / MTU bytes /
   },
   {
     0: 2, / TP index 2 /
     3: [ / SDLP SAP list /
-      [2, null, 62] / AOS VCID 62 /
+      [4, null, 62, 0] / USLP, VCID 62, MAPID 0 /
     ],
     4: 256, / MTU bytes /
     7: [1] / labels: this instance /
@@ -5189,7 +5295,7 @@ The response PDU itself is sent over the mutually supported EPPCL via the same V
 This response that node 3 is capable of using EPPCL over the same two VCIDs, and indicates to the router its own "heard" status in the LT advertisement.
         </t>
         <t>
-<cref>Replace SCID 3 below with real example. Replace IPN service 100 with real TBA3.</cref>
+<cref>Replace SCID <tt>0xFF</tt> below with real example. Replace IPN service 100 with real TBA3.</cref>
         </t>
         <figure anchor="fig-ex-msg-multipath-hello2">
           <name>Edge Response PDU</name>
@@ -5203,14 +5309,14 @@ This response that node 3 is capable of using EPPCL over the same two VCIDs, and
   {
     0: 0, / TP index 0 /
     3: [ / SDLP SAP list /
-      [2, 3, 61] / AOS VCID 61 /
+      [4, 0xFF03, 61, 0] / USLP, VCID 61, MAPID 0 /
     ],
     4: 2048 / MTU bytes /
   },
   {
     0: 1, / TP index 1 /
     3: [ / SDLP SAP list /
-      [2, 3, 62] / AOS VCID 62 /
+      [4, 0xFF03, 62, 0] / USLP, VCID 62, MAPID 0 /
     ],
     4: 256, / MTU bytes /
     7: [1] / labels: this instance /
