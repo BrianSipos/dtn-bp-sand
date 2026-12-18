@@ -2001,16 +2001,18 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 1.
 ]]></artwork>
           </figure>
           <t>
-This CL type relies on the <xref target="sec-msg-uln-ip">IP-related ULN parameters</xref> of its parent Termination Point for some aspects of its operation.
+This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, DNS Name List, and IP Address List.
+The Link MTU of the ULN TP <bcp14>MAY</bcp14> be used as a path MTU hint to the TCP endpoint.
+TCP defines internal path MTU sensing mechanisms which <bcp14>SHOULD</bcp14> be used unless the path MTU is static and well-understood.
           </t>
           <t>
-This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
+This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>:
           </t>
           <dl>
             <dt>IP Bind List:</dt>
             <dd>
 When present, this indicates the specific address(es) on which the entity is listening.
-If the IP Bind List parameter is absent, the entity is treated as listening on all addresses of the IP Address List and all resolved names of the DNS Name List from the parent Termination Point.
+If the IP Bind List parameter is absent, the entity is treated as listening on all addresses of the IP Address List and all resolved names of the DNS Name List from the parent ULN TP.
             </dd>
             <dt>Bind Port Number:</dt>
             <dd>
@@ -2096,10 +2098,12 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 2.
 ]]></artwork>
           </figure>
           <t>
-This CL type relies on the <xref target="sec-msg-uln-ip">IP-related ULN parameters</xref> of its parent Termination Point for some aspects of its operation.
+This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, DNS Name List, and IP Address List.
+The Link MTU of the ULN TP <bcp14>MAY</bcp14> be used as a path MTU hint to the UDPCL endpoint.
+UDPCLv2 defines internal path MTU sensing mechanisms which <bcp14>SHOULD</bcp14> be used unless the path MTU is static and well-understood or there is no expected timely return path to enable sensing.
           </t>
           <t>
-This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
+This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>:
           </t>
           <dl>
             <dt>IP Bind List:</dt>
@@ -2155,7 +2159,7 @@ $$cl-udpclv2-grp //= (
         <section anchor="sec-msg-cl-type-ltpcl">
           <name>LTPCL Over UDP or EPP</name>
           <t>
-The CL types defined in this section are variations of using the Licklider Transport Protocol (LTP) <xref target="RFC5326"/> under a convergence layer protocol.
+The CL types defined in this section are variations of using the Licklider Transport Protocol (LTP) <xref target="RFC5326"/> under a convergence layer protocol (LTPCL) which defines the contents of each LTP block and restricts some LTP sending behaviors (<em>e.g.</em>, block coloring).
 Because SAND code points are fully specified, full CL protocol stacks are registered as CL types in this section as shown in <xref target="fig-msg-cl-type-ltpcl"/>.
           </t>
           <figure anchor="fig-msg-cl-type-ltpcl">
@@ -2202,6 +2206,8 @@ For interoperability reasons, this mechanism is limited to a single BP PDU in ea
           <t>
 The use of UDP as an as an LTP segment transport is defined in <xref section="3.3" target="RFC7122"/>.
 The combination of BP over LTP over UDP <bcp14>SHALL</bcp14> be identified by code point 3.
+This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, DNS Name List, and IP Address List.
+The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as a path MTU hint to the LTP engine, which will limit LTP segment sizes to fit within that path MTU.
 This LTP/UDP type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
@@ -2223,7 +2229,8 @@ The Roles parameter <bcp14>SHALL</bcp14> indicate whether the LTP entity on the 
           <t>
 The use of CCSDS EPP as an LTP segment transport, using EPP Protocol Identifier code point 1, is defined in Appendix&nbsp;B2 of <xref target="CCSDS-LTP"/>.
 The combination of BP over LTP over EPP <bcp14>SHALL</bcp14> be identified by code point 7.
-This CL type relies on the <xref target="sec-msg-uln-sdlp">SDLP-related ULN parameters</xref> of its parent Termination Point to identify the specific packet service(s) used to convey EPP PDUs.
+This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-sdlp" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU and SDLP SAP List.
+The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as a path MTU hint to the LTP engine, which will limit LTP segment sizes to fit within that path MTU.
 This LTP/EPP type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
           </t>
           <dl>
@@ -2303,9 +2310,11 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 4.
 ]]></artwork>
           </figure>
           <t>
-When this CL type is present, its parent TP <bcp14>SHALL</bcp14> contain at least a MAC Address List parameter.
+This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, MAC Address List, and MAC VLAN ID.
+When this CL type is present, its parent TP <bcp14>SHALL</bcp14> contain a MAC Address List parameter.
 The parent TP <bcp14>MAY</bcp14> contain a MAC VLAN ID parameter to indicate that the frames associated with this binding use a VLAN tag.
-In order to be compatible with existing implementations and expectations, the parent TP Local MTU parameter <bcp14>SHALL</bcp14> apply to the payload of the Ethernet frame and not the full Ethernet PDU.
+The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as a path MTU hint to the BTPU engine, which will limit message sizes to fit within that path MTU.
+In order to be compatible with existing implementations and expectations, the parent TP Local MTU parameter <bcp14>SHALL</bcp14> apply to the payload of the outer Ethernet frame and not the full Ethernet PDU.
           </t>
           <t>
 This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
@@ -2363,7 +2372,7 @@ btpu-hint = 0x00 .. 0x7F
           <t>
 This CL type uses the CCSDS EPP <xref target="CCSDS-EPP"/> as a direct BP PDU transport using the existing EPP Protocol Identifier code point 4 <xref target="CCSDS-BPv7"/> <xref target="CCSDS-BPv7-OB"/>.
 The EPP uses have no other options, encoded parameters, or aggregations, so the diagram of <xref target="fig-msg-cl-type-eppcl"/> does not include an explicit "EPPCL" layer.
-This CL type relies on the <xref target="sec-msg-uln-sdlp">SDLP-related ULN parameters</xref> of its parent Termination Point to identify the specific packet service(s) used to convey EPP PDUs.
+This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-sdlp" /> of its parent ULN TP for some aspects of its operation, specifically the SDLP SAP List.
           </t>
           <figure anchor="fig-msg-cl-type-eppcl">
             <name>EPPCL protocol stacks</name>
@@ -2427,7 +2436,9 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 9.
 ]]></artwork>
           </figure>
           <t>
-This CL type relies on the <xref target="sec-msg-uln-bp-bibe-eid">BIBE EID ULN parameter</xref> to indicate which BP endpoint the BIBE is registered on for its PDU transport.
+This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-bp" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU and BIBE EID.
+The BIBE EID parameter of the parent TP indicates which BP endpoint the BIBE is registered on for its PDU transport.
+The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as a path MTU hint to the BIBE entity, which will segment larger encapsulated PDUs as needed to fit within that MTU.
           </t>
           <t>
 This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>.
@@ -2455,7 +2466,7 @@ $cl-recv /= {
         <section anchor="sec-msg-cl-type-tcpclv3">
           <name>TCPCLv3</name>
           <t>
-While there is no concrete specification for transporting BPv7 bundles over TCPCL version 3 <xref target="RFC7242"/>, this specification makes an allocation to allow a node to advertise that it is using this combination of protocols.
+While there is no concrete specification for transporting BPv7 bundles over the experimental TCPCL version 3 <xref target="RFC7242"/>, this specification makes an allocation to allow a node to advertise that it is using this combination of protocols as shown in <xref target="fig-msg-cl-type-tcpclv3"/>.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 254.
           </t>
           <figure anchor="fig-msg-cl-type-tcpclv3">
@@ -2473,10 +2484,31 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 254.
 ]]></artwork>
           </figure>
           <t>
-If the Port Number parameter is absent, the default TCPCL port 4556 <bcp14>SHALL</bcp14> be used.
-The TCPCL version 3 does not specify a transport-layer security mechanism.
+This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, DNS Name List, and IP Address List.
+The Link MTU of the ULN TP <bcp14>MAY</bcp14> be used as a path MTU hint to the TCP endpoint.
+TCP defines internal path MTU sensing mechanisms which <bcp14>SHOULD</bcp14> be used unless the path MTU is static and well-understood.
           </t>
           <t>
+This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>:
+          </t>
+          <dl>
+            <dt>IP Bind List:</dt>
+            <dd>
+When present, this indicates the specific address(es) on which the entity is listening.
+If the IP Bind List parameter is absent, the entity is treated as listening on all addresses of the IP Address List and all resolved names of the DNS Name List from the parent ULN TP.
+            </dd>
+            <dt>Bind Port Number:</dt>
+            <dd>
+This indicates which port on the associated IP bind address(es) on which the entity is listening.
+If the Bind Port Number parameter is absent, the default TCPCL port 4556 <bcp14>SHALL</bcp14> be used.
+            </dd>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the TCPCL entity on the node can function as active connector (flag "initiator"), passive listener (flag "responder"), or both and whether the TCPCL entity is willing to send transfers (flag "sender"), receive transfers (flag "receiver"), or both.
+            </dd>
+          </dl>
+          <t>
+TCPCLv3 does not specify a transport-layer security mechanism, so none can be advertised.
 This document specifies no CL-specific parameters, which corresponds with the CDDL of <xref target="fig-cl-tcpclv3"/>.
           </t>
           <figure anchor="fig-cl-tcpclv3">
@@ -2492,7 +2524,7 @@ $cl-recv /= {
         <section anchor="sec-msg-cl-type-udpcl-7122">
           <name>Experimental UDPCL</name>
           <t>
-While there is no concrete specification for transporting BPv7 bundles over the experimental UDPCL <xref target="RFC7122"/>, this specification makes an allocation to allow a node to express that it is using this combination of protocols.
+While there is no concrete specification for transporting BPv7 bundles over the experimental UDPCL <xref target="RFC7122"/>, this specification makes an allocation to allow a node to express that it is using this combination of protocols as shown in <xref target="fig-msg-cl-type-udpcl7122"/>.
 This CL type <bcp14>SHALL</bcp14> be identified by code point 255.
           </t>
           <figure anchor="fig-msg-cl-type-udpcl7122">
@@ -2510,6 +2542,32 @@ This CL type <bcp14>SHALL</bcp14> be identified by code point 255.
 ]]></artwork>
           </figure>
           <t>
+This CL type relies on the <xref format="title" target="sec-msg-uln-general" /> and <xref format="title" target="sec-msg-uln-ip" /> of its parent ULN TP for some aspects of its operation, specifically the Link MTU, DNS Name List, and IP Address List.
+The Link MTU of the ULN TP <bcp14>SHOULD</bcp14> be used as a path MTU hint to the UDPCL entity.
+Because the experimental UDPCL provides no mechanism to segment large BP PDUs, a resulting IP packet larger than the path MTU will be fragmented or dropped by IP network middleboxes.
+          </t>
+          <t>
+This CL type uses the following CL common parameters from <xref target="tab-iana-cl-param"/>:
+          </t>
+          <dl>
+            <dt>IP Bind List:</dt>
+            <dd>
+When present, this indicates the specific address(es) on which the entity is listening.
+If the IP Bind List parameter is absent, the entity is treated as listening on all addresses of the IP Address List and all resolved names of the DNS Name List from the parent Termination Point.
+            </dd>
+            <dt>Bind Port Number:</dt>
+            <dd>
+This indicates which port on the associated IP bind address(es) on which the entity is listening.
+If the Bind Port Number parameter is absent, the default UDPCL port 4556 <bcp14>SHALL</bcp14> be used.
+            </dd>
+            <dt>Roles:</dt>
+            <dd>
+The Roles parameter <bcp14>SHALL</bcp14> indicate whether the UDPCL entity on the node can function as transfer sender (flag "sender"), transfer receiver (flag "receiver"), or both.
+            </dd>
+          </dl>
+          <t>
+The experimental UDPCL does not specify a transport-layer security mechanism, so none can be advertised.
+The experimental UDPCL does not specify or prohibit the use of IP multicast, but implementations are expected to not support multicast group participation so no means of advertising it is provided.
 This document specifies no CL-specific parameters, which corresponds with the CDDL of <xref target="fig-cl-udpcl-7122"/>.
           </t>
           <figure anchor="fig-cl-udpcl-7122">
