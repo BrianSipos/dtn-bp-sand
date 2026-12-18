@@ -1157,7 +1157,7 @@ This is accomplished by using one or all of the following as needed on each ULN 
         </ul>
         <t>
 Each of these transports can also be augmented by using a unicast destination to support <xref target="sec-intro-usecases-targeted">targeted neighbor discovery</xref> without the need for a bi-directional CL or underlayer.
-Such unicast destinations are expected to come from <xref target="sec-protocol-discovery">lower-layer discovery</xref> mechanisms.
+Such unicast destinations are expected to come from <xref target="sec-protocol-discovery">lower-layer discovery</xref> mechanisms, so it is zero-configuration being bootstrapped from lower layers.
         </t>
         <section anchor="sec-transport-zc-ip">
           <name>IP Multicast Forwarding</name>
